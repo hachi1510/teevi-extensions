@@ -24,7 +24,7 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/wrHEdaqohl8orrsNxCb3kngaNiH.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/wG2KCdoQV6GohNdq99f7dASSTJH.png",
     "rating": 8.3,
     "status": "airing",
@@ -69,7 +69,7 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/q9leIPIZ8h1qhJZ7It3JACzJB2a.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/vNM4L9w45PIiXd8ErSPqPjDHhF0.png",
     "rating": 8.4,
     "status": "airing",
@@ -97,9 +97,38 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/emJMaEXH79Bo6WVMSxEloIi1dCw.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/gfYZz3dQKkuzXw254Ncim46OsC4.png",
     "rating": 7.6,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "10647-piedone-uno-sbirro-a-napoli",
+    "kind": "series",
+    "title": "Piedone - Uno sbirro a Napoli",
+    "overview": "Per Vincenzo Palmieri tornare a Napoli significa chiudere i conti con il passato. Allievo del popolare Commissario Rizzo, detto Piedone, dovrà conquistare la fiducia della sua nuova squadra e dimostrare che i suoi metodi anticonvenzionali sono l’arma migliore per risolvere i casi in una città complessa come la sua. La commissaria Sonia Ascarelli, una poliziotta determinata e molto diversa da lui, gli darà decisamente del filo da torcere. Tra un’indagine e l’altra, in cui non mancheranno colpi di scena e sorrisi, Vincenzo proverà a fare pace con i propri fantasmi in una città che ha sempre qualcosa da insegnare.",
+    "genres": [
+      "Crime",
+      "Commedia",
+      "Action & Adventure"
+    ],
+    "duration": 0,
+    "releaseDate": "2024-12-02",
+    "seasons": [
+      {
+        "number": 1,
+        "name": null
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/hJDnKMt2EmOlKO858RrvWu6WHZf.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/ors5cHDBtr9sb6oMmXU2aks5ZOo.png",
+    "rating": 6.6,
     "status": "airing",
     "language": "it"
   },
@@ -131,7 +160,7 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/vDp8Wo07efdaPaLunOpZvCN6t7z.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/7889e6d4-6f35-41e1-9c3e-a56d01903771.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/7889e6d4-6f35-41e1-9c3e-a56d01903771.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/j5OaQGyQti1cUSFBo0d4tWFiCQa.png",
     "rating": 7.5,
     "status": "airing",
@@ -166,8 +195,8 @@
         "name": "Stagione 4"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/5Zr3UpAQ6bQVnjG1VNn9hqJzLRF.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/a7e923d3-6b7c-4437-8b07-13588ed00284.webp",
+    "posterURL": "https://image.tmdb.org/t/p/w780/pP7K0FhNXzZd3J9Po0gXFzZ1Dpo.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/a7e923d3-6b7c-4437-8b07-13588ed00284.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/rNTY34G4jfaT7YUiSRFw8vtSOjG.png",
     "rating": 7.9,
     "status": "airing",
@@ -214,9 +243,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/j65nm17r1D0Ie8xC4vDIzm2YZTP.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/4548ed85-4089-40a4-9c47-4bc6e910d39a.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4548ed85-4089-40a4-9c47-4bc6e910d39a.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/t0rtNYe4w3GXN0wwJ0rQpjiC4Km.png",
-    "rating": 6.1,
+    "rating": 6,
     "status": "canceled",
     "language": "it"
   },
@@ -258,64 +287,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/gUGq7l1OtvvKyrNULQZdADqMH6p.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/3dcc0b63-c562-4552-80ad-a882d9d68e8a.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.mov/images/3dcc0b63-c562-4552-80ad-a882d9d68e8a.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/kYW1RHKIlvFSn5QRc0kPQ5eRZ1s.png",
     "rating": 9.1,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "5617-limperatrice",
-    "kind": "series",
-    "title": "L'imperatrice",
-    "overview": "Per un incredibile scherzo del destino e contro ogni previsione, la scintilla di un amore fuori dal comune scocca tra l'imperatore Franz ed Elisabeth, che insieme si incamminano lungo un percorso pericoloso. Tra intrighi e lotte di potere, Elisabeth affronta chi non crede in lei.",
-    "genres": [
-      "Dramma"
-    ],
-    "duration": 0,
-    "releaseDate": "2022-09-29",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": "Stagione 3"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/4C6F8kk6rI7AE5UnUxGtkmgEh0x.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/c82fdea6-bab2-44ee-a096-cf5dd2d199c4.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/cVOLijE5KNsqslU3ACDA1Ozj7cm.png",
-    "rating": 8.1,
-    "status": "ended",
-    "language": "it"
-  },
-  {
-    "id": "66556-the-body",
-    "kind": "series",
-    "title": "The Body",
-    "overview": "Il sacrificio di una sacra vergine per vincere le regionali? Per le ballerine della scuola cattolica St. Mark è un compromesso accettabile. Ave satana!",
-    "genres": [
-      "Dramma",
-      "Sci-Fi & Fantasy"
-    ],
-    "duration": 0,
-    "releaseDate": "2026-11-11",
-    "seasons": [
-      {
-        "number": 1,
-        "name": "Stagione 1"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/p5kAcb0ve2RWOe0i1H8KRsUYl38.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.dad/images/190a92d0-31f7-4fd9-9a00-912df4873785.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/c7PCh5wDlXODksBXElQHiotV9M5.png",
-    "rating": 8.1,
     "status": "airing",
     "language": "it"
   }
