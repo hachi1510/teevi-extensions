@@ -24,7 +24,7 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/wrHEdaqohl8orrsNxCb3kngaNiH.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/wG2KCdoQV6GohNdq99f7dASSTJH.png",
     "rating": 8.3,
     "status": "airing",
@@ -69,9 +69,101 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/q9leIPIZ8h1qhJZ7It3JACzJB2a.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/vNM4L9w45PIiXd8ErSPqPjDHhF0.png",
     "rating": 8.4,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "5747-lora-del-diavolo",
+    "kind": "series",
+    "title": "L'ora del diavolo",
+    "overview": "Lucy viene svegliata ogni notte da visioni terrificanti esattamente alle 3:33: l'ora del diavolo. Quando il nome di Lucy sarà inspiegabilmente collegato a una serie di brutali omicidi nella zona, le risposte che le sono sfuggite in tutti questi anni verranno finalmente messe a fuoco.",
+    "genres": [
+      "Dramma",
+      "Crime",
+      "Mistero"
+    ],
+    "duration": 0,
+    "releaseDate": "2022-10-28",
+    "seasons": [
+      {
+        "number": 1,
+        "name": null
+      },
+      {
+        "number": 2,
+        "name": null
+      },
+      {
+        "number": 3,
+        "name": "Stagione 3"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/bIu2xuurcIXVyfQecjiZVMUc4tF.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/68adbb52-0452-4152-9f27-99f04f3a66c3.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/6lpHkRGwOjCSyK3P7RvT1djtOhI.png",
+    "rating": 7.6,
+    "status": "ended",
+    "language": "it"
+  },
+  {
+    "id": "4986-selling-sunset",
+    "kind": "series",
+    "title": "Selling Sunset",
+    "overview": "I prestigiosi agenti del Gruppo Oppenheim vendono dimore lussuose ad acquirenti facoltosi di Los Angeles. I rapporti sono tutto ed è così che spesso nascono i drammi.",
+    "genres": [
+      "Reality"
+    ],
+    "duration": 0,
+    "releaseDate": "2019-03-22",
+    "seasons": [
+      {
+        "number": 1,
+        "name": null
+      },
+      {
+        "number": 2,
+        "name": null
+      },
+      {
+        "number": 3,
+        "name": null
+      },
+      {
+        "number": 4,
+        "name": null
+      },
+      {
+        "number": 5,
+        "name": null
+      },
+      {
+        "number": 6,
+        "name": "Stagione 6"
+      },
+      {
+        "number": 7,
+        "name": "Stagione 7"
+      },
+      {
+        "number": 8,
+        "name": null
+      },
+      {
+        "number": 9,
+        "name": "Stagione 9"
+      },
+      {
+        "number": 10,
+        "name": "Stagione 10"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/7xq5AIInOustBk82TyLB0YTRK4J.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/217cbb3d-ca5e-4739-b97e-3352c86156b1.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/zSVUoPlO8FQOks8WrkF56xhNgTQ.png",
+    "rating": 6.8,
     "status": "airing",
     "language": "it"
   },
@@ -96,10 +188,10 @@
         "name": "Stagione 2"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/emJMaEXH79Bo6WVMSxEloIi1dCw.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/gfYZz3dQKkuzXw254Ncim46OsC4.png",
-    "rating": 7.6,
+    "posterURL": "https://image.tmdb.org/t/p/w780/jFDfVnNyTn9AuQKOTb1FfPjUNUM.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/tRAwCYEbro1RiWzHvwhSYCzEmr7.png",
+    "rating": 7.7,
     "status": "airing",
     "language": "it"
   },
@@ -126,10 +218,29 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/hJDnKMt2EmOlKO858RrvWu6WHZf.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/ors5cHDBtr9sb6oMmXU2aks5ZOo.png",
-    "rating": 6.6,
+    "rating": 6.5,
     "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "66641-perfetti-bugiardi",
+    "kind": "movie",
+    "title": "Perfetti bugiardi",
+    "overview": "Jude Derry arriva all'esclusiva università di Tagus con una missione segreta: infiltrarsi nel cerchio dei fratelli Cash e scoprire la verità sulla morte di suo fratello. Ciò che inizia come vendetta si trasforma in un pericoloso triangolo di seduzione, attrazione proibita e menzogne, spingendola verso una verità a cui potrebbe non essere pronta ad affrontare. Basato sul romanzo di Alex Mirez.",
+    "genres": [
+      "Dramma",
+      "Thriller",
+      "Romance"
+    ],
+    "duration": 6480,
+    "releaseDate": "2026-11-20",
+    "posterURL": "https://image.tmdb.org/t/p/w780/kd6kbmgUTdKeHu0ze1UEdei5YHD.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/28977ae7-a34b-45e4-ac12-7d73feeefbf0.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/vC5W3g74Iq9DqtgfxEhfKuM2yBF.png",
+    "rating": 7.6,
+    "status": "upcoming",
     "language": "it"
   },
   {
@@ -160,136 +271,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/vDp8Wo07efdaPaLunOpZvCN6t7z.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/7889e6d4-6f35-41e1-9c3e-a56d01903771.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.racing/images/7889e6d4-6f35-41e1-9c3e-a56d01903771.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/j5OaQGyQti1cUSFBo0d4tWFiCQa.png",
     "rating": 7.5,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "4242-yellowjackets",
-    "kind": "series",
-    "title": "Yellowjackets",
-    "overview": "25 anni dopo essere sopravvissute a un incidente aereo, quattro donne vivono nel ricordo e rimorso di quei giorni terribili.",
-    "genres": [
-      "Dramma",
-      "Mistero"
-    ],
-    "duration": 0,
-    "releaseDate": "2021-11-14",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": null
-      },
-      {
-        "number": 4,
-        "name": "Stagione 4"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/pP7K0FhNXzZd3J9Po0gXFzZ1Dpo.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/a7e923d3-6b7c-4437-8b07-13588ed00284.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/rNTY34G4jfaT7YUiSRFw8vtSOjG.png",
-    "rating": 7.9,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "3242-the-circle-usa",
-    "kind": "series",
-    "title": "The Circle: USA",
-    "overview": "Realtà e strategia si fondono in questo esperimento sociale online in cui i concorrenti flirtano, fanno amicizia e cambiano identità per un montepremi di 100.000 dollari.",
-    "genres": [
-      "Reality"
-    ],
-    "duration": 0,
-    "releaseDate": "2020-01-01",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": null
-      },
-      {
-        "number": 4,
-        "name": null
-      },
-      {
-        "number": 5,
-        "name": null
-      },
-      {
-        "number": 6,
-        "name": null
-      },
-      {
-        "number": 7,
-        "name": null
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/j65nm17r1D0Ie8xC4vDIzm2YZTP.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/4548ed85-4089-40a4-9c47-4bc6e910d39a.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/t0rtNYe4w3GXN0wwJ0rQpjiC4Km.png",
-    "rating": 6,
-    "status": "canceled",
-    "language": "it"
-  },
-  {
-    "id": "11977-the-chosen",
-    "kind": "series",
-    "title": "The Chosen",
-    "overview": "Maria affronta dei vecchi demoni. Esplode la tensione tra Simone e Matteo. Giacomo e Giovanni domano i loro pregiudizi e il loro temperamento impetuoso. Tutti continuano a seguire Gesù.",
-    "genres": [
-      "Dramma",
-      "Famiglia"
-    ],
-    "duration": 0,
-    "releaseDate": "2019-04-21",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": "Stagione 3"
-      },
-      {
-        "number": 4,
-        "name": "Stagione 4"
-      },
-      {
-        "number": 5,
-        "name": "Stagione 5"
-      },
-      {
-        "number": 6,
-        "name": "Stagione 6"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/gUGq7l1OtvvKyrNULQZdADqMH6p.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.mov/images/3dcc0b63-c562-4552-80ad-a882d9d68e8a.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/kYW1RHKIlvFSn5QRc0kPQ5eRZ1s.png",
-    "rating": 9.1,
     "status": "airing",
     "language": "it"
   }
