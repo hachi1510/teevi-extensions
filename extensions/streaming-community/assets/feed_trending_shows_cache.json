@@ -23,8 +23,8 @@
         "name": "Stagione 3"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/wrHEdaqohl8orrsNxCb3kngaNiH.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
+    "posterURL": "https://image.tmdb.org/t/p/w780/2w1CW39DnFXDwx9iDx9GNRxxsY0.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/wG2KCdoQV6GohNdq99f7dASSTJH.png",
     "rating": 8.3,
     "status": "airing",
@@ -69,8 +69,8 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/q9leIPIZ8h1qhJZ7It3JACzJB2a.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/vNM4L9w45PIiXd8ErSPqPjDHhF0.png",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/bVS4hS5NZpunwBMzDBKNpMtdooS.png",
     "rating": 8.4,
     "status": "airing",
     "language": "it"
@@ -102,9 +102,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/bIu2xuurcIXVyfQecjiZVMUc4tF.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/68adbb52-0452-4152-9f27-99f04f3a66c3.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/68adbb52-0452-4152-9f27-99f04f3a66c3.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/6lpHkRGwOjCSyK3P7RvT1djtOhI.png",
-    "rating": 7.6,
+    "rating": 7.7,
     "status": "ended",
     "language": "it"
   },
@@ -161,9 +161,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/7xq5AIInOustBk82TyLB0YTRK4J.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/217cbb3d-ca5e-4739-b97e-3352c86156b1.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/217cbb3d-ca5e-4739-b97e-3352c86156b1.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/zSVUoPlO8FQOks8WrkF56xhNgTQ.png",
-    "rating": 6.8,
+    "rating": 6.9,
     "status": "airing",
     "language": "it"
   },
@@ -189,10 +189,45 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/jFDfVnNyTn9AuQKOTb1FfPjUNUM.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/tRAwCYEbro1RiWzHvwhSYCzEmr7.png",
     "rating": 7.7,
     "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "66660-chiara",
+    "kind": "movie",
+    "title": "Chiara",
+    "overview": "L'influencer Chiara Ferragni parla per la prima volta del clamoroso scandalo che ha travolto la sua carriera e segnato la fine del suo matrimonio da copertina.",
+    "genres": [
+      "Documentario"
+    ],
+    "duration": 6480,
+    "releaseDate": "2026-11-23",
+    "posterURL": "https://image.tmdb.org/t/p/w780/kW9mzb9wd4qFBMOdKBhR6OFn9In.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/eebb20bc-e1c3-41b5-bf57-38f94379d487.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/fCIH9fQnxDRRCxKXuyGbSVjKSyI.png",
+    "rating": 4.6,
+    "status": "ended",
+    "language": "it"
+  },
+  {
+    "id": "66659-scontrarsi-a-natale",
+    "kind": "movie",
+    "title": "Scontrarsi a Natale",
+    "overview": "Ryan Mitchell (Chris Briney) e Hannah Hendricks (Michelle Randolph), due editor rivali, rimangono bloccati da una tempesta di neve durante le feste e noleggiano un'auto per andare a New York, dove li attende un accordo decisivo per le loro carriere. Tra imprevisti e deviazioni nelle cittadine di provincia, la magia del Natale scioglierà la loro rivalità, lasciando spazio a qualcosa di inaspettato.",
+    "genres": [
+      "Commedia",
+      "Romance"
+    ],
+    "duration": 6420,
+    "releaseDate": "2026-11-23",
+    "posterURL": "https://image.tmdb.org/t/p/w780/mHW2L9jNxXj0maTu39VdbNQ4PJv.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/cc7183c0-475a-45ac-9506-bf1ac446479b.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/59Pp7g2RCyIIM9nIK4doGQMnOCr.png",
+    "rating": 7.1,
+    "status": "ended",
     "language": "it"
   },
   {
@@ -218,62 +253,9 @@
       }
     ],
     "posterURL": "https://image.tmdb.org/t/p/w780/hJDnKMt2EmOlKO858RrvWu6WHZf.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
+    "backdropURL": "https://cdn.streamingcommunityz.place/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
     "logoURL": "https://image.tmdb.org/t/p/w500/ors5cHDBtr9sb6oMmXU2aks5ZOo.png",
     "rating": 6.5,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "66641-perfetti-bugiardi",
-    "kind": "movie",
-    "title": "Perfetti bugiardi",
-    "overview": "Jude Derry arriva all'esclusiva università di Tagus con una missione segreta: infiltrarsi nel cerchio dei fratelli Cash e scoprire la verità sulla morte di suo fratello. Ciò che inizia come vendetta si trasforma in un pericoloso triangolo di seduzione, attrazione proibita e menzogne, spingendola verso una verità a cui potrebbe non essere pronta ad affrontare. Basato sul romanzo di Alex Mirez.",
-    "genres": [
-      "Dramma",
-      "Thriller",
-      "Romance"
-    ],
-    "duration": 6480,
-    "releaseDate": "2026-11-20",
-    "posterURL": "https://image.tmdb.org/t/p/w780/kd6kbmgUTdKeHu0ze1UEdei5YHD.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/28977ae7-a34b-45e4-ac12-7d73feeefbf0.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/vC5W3g74Iq9DqtgfxEhfKuM2yBF.png",
-    "rating": 7.6,
-    "status": "upcoming",
-    "language": "it"
-  },
-  {
-    "id": "7166-percy-jackson-e-gli-dei-dellolimpo",
-    "kind": "series",
-    "title": "Percy Jackson e gli dei dell'Olimpo",
-    "overview": "Percy Jackson deve affrontare un’impresa pericolosa. Sfuggendo a mostri e superando in astuzia gli dei, dovrà attraversare l'America per restituire a Zeus la sua Folgore e sventare una guerra totale. Con l'aiuto dei suoi compagni di ventura Annabeth e Grover, il viaggio di Percy lo porterà più vicino alle risposte che cerca: come trovare il suo posto in un mondo in cui si sente un estraneo e scoprire chi è destinato ad essere.",
-    "genres": [
-      "Dramma",
-      "Sci-Fi & Fantasy",
-      "Action & Adventure",
-      "Famiglia"
-    ],
-    "duration": 0,
-    "releaseDate": "2023-12-20",
-    "seasons": [
-      {
-        "number": 1,
-        "name": "Stagione 1"
-      },
-      {
-        "number": 2,
-        "name": "Stagione 2"
-      },
-      {
-        "number": 3,
-        "name": "Stagione 3"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/vDp8Wo07efdaPaLunOpZvCN6t7z.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.racing/images/7889e6d4-6f35-41e1-9c3e-a56d01903771.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/j5OaQGyQti1cUSFBo0d4tWFiCQa.png",
-    "rating": 7.5,
     "status": "airing",
     "language": "it"
   }
