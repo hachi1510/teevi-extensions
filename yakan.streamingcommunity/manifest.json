@@ -1,10 +1,10 @@
 {
   "id": "yakan.streamingcommunity",
   "name": "StreamingCommunity",
-  "version": "0.11.95",
+  "version": "0.11.96",
   "description": "Estensione per Teevi che abilita l'integrazione con StreamingCommunity",
   "author": "Hachi",
-  "hash": "ee727857fd1f9b64496326f819528a096d2b888d16cbfff4df4885c7b65190a4",
+  "hash": "13f91a926ec2c43a51068c21a5c2000c0c1d8b4b4a4ce36447e68e0e99b0823b",
   "capabilities": [
     "metadata",
     "video",
