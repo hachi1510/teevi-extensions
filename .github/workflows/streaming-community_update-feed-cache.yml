@@ -2,17 +2,20 @@ name: Streaming-Community - Update Feed Cache
 
 on:
   schedule:
-    - cron: "0 0 * * 1"
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: "streaming-community-feed-cache"
+  cancel-in-progress: false
+
 jobs:
-  build-and-deploy:
+  update-feed-cache:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -28,19 +31,35 @@ jobs:
         run: |
           bun --cwd=extensions/streaming-community run update-feed-cache
 
-      - name: Commit & push
+      - name: Check for feed cache changes
+        id: check_changes
         run: |
+          if git diff --quiet -- extensions/streaming-community/assets/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No feed cache changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump version, commit & push
+        if: steps.check_changes.outputs.changed == 'true'
+        run: |
+          bun --cwd=extensions/streaming-community pm version patch --no-git-tag-version
+          VERSION=$(jq -r '.version' extensions/streaming-community/package.json)
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git commit -am "chore(streaming-community): update feed cache"
+          git add \
+            extensions/streaming-community/assets/feed_collections_cache.json \
+            extensions/streaming-community/assets/feed_trending_shows_cache.json \
+            extensions/streaming-community/package.json
 
-          bun --cwd=extensions/streaming-community pm version patch --no-git-tag-version
-          git commit -am "chore(streaming-community): update version"
-
+          git commit -m "chore(streaming-community): update feed cache (v${VERSION})"
           git push
 
       - name: Send repository_dispatch event
+        if: steps.check_changes.outputs.changed == 'true'
         uses: peter-evans/repository-dispatch@v3
         with:
           event-type: deploy-extensions

@@ -1,14 +1,15 @@
 [
   {
-    "id": "8427-maxton-hall-il-mondo-tra-di-noi",
+    "id": "6343-silo",
     "kind": "series",
-    "title": "Maxton Hall - Il mondo tra di noi",
-    "overview": "La serie è basata sul bestseller \"Save Me\" di Mona Kasten. Ruby viene involontariamente a conoscenza di un incredibile segreto nella scuola privata di Maxton Hall. L'arrogante erede milionario James Beaufort entra in contatto con l'arguto studente Ruby e, nel bene o nel male, è determinato a metterlo a tacere. Il loro scambio appassionato di parole improvvisamente accende una scintilla...",
+    "title": "Silo",
+    "overview": "In un futuro in rovina e tossico, esiste una comunità in un gigantesco silo sotterraneo che immerge centinaia di storie in profondità. Lì, uomini e donne vivono in una società piena di regolamenti che credono abbiano lo scopo di proteggerli.",
     "genres": [
-      "Dramma"
+      "Dramma",
+      "Sci-Fi & Fantasy"
     ],
     "duration": 0,
-    "releaseDate": "2024-05-09",
+    "releaseDate": "2023-05-04",
     "seasons": [
       {
         "number": 1,
@@ -21,27 +22,198 @@
       {
         "number": 3,
         "name": "Stagione 3"
+      },
+      {
+        "number": 4,
+        "name": "Stagione 4"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/2w1CW39DnFXDwx9iDx9GNRxxsY0.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/4cbde905-cd2c-4084-8ff7-8e317c8d437e.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/wG2KCdoQV6GohNdq99f7dASSTJH.png",
-    "rating": 8.3,
+    "posterURL": "https://image.tmdb.org/t/p/w780/zexU1Ljv4aHen9vNPD1ozritHdk.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/a0dac6df-7821-4300-912f-33139cb8e62b.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/orJ5TfInOu5CzgFIDs4avqEg0wu.png",
+    "rating": 8.5,
     "status": "airing",
     "language": "it"
   },
   {
-    "id": "4828-only-murders-in-the-building",
+    "id": "46957-a-knight-of-the-seven-kingdoms",
     "kind": "series",
-    "title": "Only Murders in the Building",
-    "overview": "Dopo la scoperta di un'orribile morte in un palazzo dell'Upper West Side, tre inquilini dell'edificio estranei tra loro sospettano subito che si tratti di omicidio, e si uniscono per indagare sull'accaduto. Mentre registrano un podcast per documentare il caso, i tre scoprono i segreti del palazzo, che riguardano eventi accaduti molto tempo prima.",
+    "title": "A Knight of the Seven Kingdoms",
+    "overview": "Un secolo prima degli eventi de Il Trono di Spade, due eroi improbabili vagavano per Westeros: un giovane, ingenuo ma coraggioso cavaliere, Ser Duncan l'Alto, e il suo minuscolo scudiero, Egg. Ambientato in un'epoca in cui la linea Targaryen detiene ancora il Trono di Spade e l'ultimo drago non è ancora scomparso dalla memoria dei vivi, grandi destini, potenti nemici e pericolose imprese attendono questi amici improbabili e incomparabili.",
     "genres": [
+      "Dramma",
+      "Sci-Fi & Fantasy"
+    ],
+    "duration": 0,
+    "releaseDate": "2026-01-18",
+    "seasons": [
+      {
+        "number": 1,
+        "name": "Stagione 1"
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/niEwHZZUNArnTBpXQKGgweVXzI8.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/a13682b3-9c29-4cfc-a92c-202561a95d60.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/qA8Bfa21AMM3FedamyiB4lSzz6Z.png",
+    "rating": 8.7,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "8806-presunto-innocente",
+    "kind": "series",
+    "title": "Presunto innocente",
+    "overview": "Un terribile omicidio getta nel caos l’ufficio del procuratore di Chicago quando un dipendente è sospettato del crimine. L’accusato dovrà lottare per tenere insieme la propria famiglia.",
+    "genres": [
+      "Dramma",
       "Crime",
-      "Mistero",
+      "Mistero"
+    ],
+    "duration": 0,
+    "releaseDate": "2024-06-11",
+    "seasons": [
+      {
+        "number": 1,
+        "name": null
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/gbrBJL8qfMDAXqsq9D0ExrQVB4H.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/69c6c998-18c7-4852-89af-ad59956a821a.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/iGmLZrB4fzCSQDOx34YaW5AHRKo.png",
+    "rating": 8.1,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "6509-ahsoka",
+    "kind": "series",
+    "title": "Ahsoka",
+    "overview": "Ambientata dopo la caduta dell'Impero, Ahsoka segue l'ex cavaliere Jedi Ahsoka Tano mentre indaga su una minaccia nascente in una galassia ormai vulnerabile",
+    "genres": [
+      "Sci-Fi & Fantasy",
+      "Action & Adventure"
+    ],
+    "duration": 0,
+    "releaseDate": "2023-08-22",
+    "seasons": [
+      {
+        "number": 1,
+        "name": "Stagione 1"
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/eSSpDAvWfpASFacpG3p88fH9Go5.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/e0788615-61ec-4d78-b753-9fc90bc67127.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/9bZWUWW5wvGkbAbjDqga1r7j6ol.png",
+    "rating": 7.8,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "7484-il-problema-dei-3-corpi",
+    "kind": "series",
+    "title": "Il problema dei 3 corpi",
+    "overview": "Le ripercussioni di una fatidica decisione presa in Cina negli anni '60 attraversano spazio e tempo costringendo un gruppo di scienziati ad affrontare una grave minaccia.",
+    "genres": [
+      "Dramma",
+      "Sci-Fi & Fantasy",
+      "Mistero"
+    ],
+    "duration": 0,
+    "releaseDate": "2024-03-21",
+    "seasons": [
+      {
+        "number": 1,
+        "name": "Stagione 1"
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/hZTrhOKRGn90cuNhvUkaY3jh0Aw.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/8eed646a-328e-458b-9662-45f3a6f4a655.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/T04v7jUheJeMcUbsbe087Swg1j.png",
+    "rating": 7.8,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "15021-the-pitt",
+    "kind": "series",
+    "title": "The Pitt",
+    "overview": "Lo staff del Trauma Medical Center di Pittsburgh lavora ininterrottamente per salvare vite in un reparto di emergenza sovraffollato e senza fondi.",
+    "genres": [
+      "Dramma"
+    ],
+    "duration": 0,
+    "releaseDate": "2025-09-24",
+    "seasons": [
+      {
+        "number": 1,
+        "name": "Stagione 1"
+      },
+      {
+        "number": 2,
+        "name": "Stagione 2"
+      },
+      {
+        "number": 3,
+        "name": "Stagione 3"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/jLxZPL8OGvkiZW5J7uXN8RK8HCi.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/2232609c-569b-4091-b391-bc8de4f043b3.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/zqsePGDhPnk5KpSjlZFpmZyy8h6.png",
+    "rating": 9,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "10537-harry-potter",
+    "kind": "series",
+    "title": "Harry Potter",
+    "overview": "Catapultato in un mondo fatto di magia, amicizia e avventure, Harry Potter dovrà dimostrare il proprio valore affrontando il mago più oscuro di tutti.",
+    "genres": [
+      "Sci-Fi & Fantasy"
+    ],
+    "duration": 0,
+    "releaseDate": "2026-12-25",
+    "seasons": [
+      {
+        "number": 1,
+        "name": "Stagione 1"
+      }
+    ],
+    "posterURL": "https://image.tmdb.org/t/p/w780/bqR3sBCS2vObgalpsOQMczjklci.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/80840654-3303-4ebb-b3b4-8b0d86a9118f.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/yt48YkQPnutGCyCXSXkHnpRjPFM.png",
+    "rating": 6.7,
+    "status": "airing",
+    "language": "it"
+  },
+  {
+    "id": "2270-emily-in-paris",
+    "kind": "series",
+    "title": "Emily in Paris",
+    "overview": "Originaria di Chicago, l'ambiziosa direttrice marketing Emily ottiene inaspettatamente l'impiego dei sogni a Parigi e si tuffa in una nuova vita di lavoro, amici e amori.",
+    "genres": [
+      "Dramma",
       "Commedia"
     ],
     "duration": 0,
-    "releaseDate": "2021-08-31",
+    "releaseDate": "2020-10-02",
     "seasons": [
       {
         "number": 1,
@@ -57,7 +229,7 @@
       },
       {
         "number": 4,
-        "name": null
+        "name": "Stagione 4"
       },
       {
         "number": 5,
@@ -68,195 +240,53 @@
         "name": "Stagione 6"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/q9leIPIZ8h1qhJZ7It3JACzJB2a.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/21f8b9f1-e6db-4745-a3e2-8100503ad53d.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/bVS4hS5NZpunwBMzDBKNpMtdooS.png",
-    "rating": 8.4,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "5747-lora-del-diavolo",
-    "kind": "series",
-    "title": "L'ora del diavolo",
-    "overview": "Lucy viene svegliata ogni notte da visioni terrificanti esattamente alle 3:33: l'ora del diavolo. Quando il nome di Lucy sarà inspiegabilmente collegato a una serie di brutali omicidi nella zona, le risposte che le sono sfuggite in tutti questi anni verranno finalmente messe a fuoco.",
-    "genres": [
-      "Dramma",
-      "Crime",
-      "Mistero"
-    ],
-    "duration": 0,
-    "releaseDate": "2022-10-28",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": "Stagione 3"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/bIu2xuurcIXVyfQecjiZVMUc4tF.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/68adbb52-0452-4152-9f27-99f04f3a66c3.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/6lpHkRGwOjCSyK3P7RvT1djtOhI.png",
-    "rating": 7.7,
+    "posterURL": "https://image.tmdb.org/t/p/w780/iwAKjzptuAS7ITJHMzvvzjPq8rV.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/9b2bdaed-57d1-474d-bd57-3e98a1f9ce84.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/jn93XAf60Ro2SLGKCdXXru1f45t.png",
+    "rating": 7.5,
     "status": "ended",
     "language": "it"
   },
   {
-    "id": "4986-selling-sunset",
+    "id": "66818-frisco-king",
     "kind": "series",
-    "title": "Selling Sunset",
-    "overview": "I prestigiosi agenti del Gruppo Oppenheim vendono dimore lussuose ad acquirenti facoltosi di Los Angeles. I rapporti sono tutto ed è così che spesso nascono i drammi.",
+    "title": "Frisco King",
+    "overview": "Lee Washington arriva a Frisco, in Texas, e scopre un parco giochi per imbroglioni nascosto sotto la facciata patinata dei sobborghi americani. Frisco forse non lo sa ancora, ma il suo nuovo re è arrivato.",
     "genres": [
-      "Reality"
-    ],
-    "duration": 0,
-    "releaseDate": "2019-03-22",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": null
-      },
-      {
-        "number": 3,
-        "name": null
-      },
-      {
-        "number": 4,
-        "name": null
-      },
-      {
-        "number": 5,
-        "name": null
-      },
-      {
-        "number": 6,
-        "name": "Stagione 6"
-      },
-      {
-        "number": 7,
-        "name": "Stagione 7"
-      },
-      {
-        "number": 8,
-        "name": null
-      },
-      {
-        "number": 9,
-        "name": "Stagione 9"
-      },
-      {
-        "number": 10,
-        "name": "Stagione 10"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/7xq5AIInOustBk82TyLB0YTRK4J.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/217cbb3d-ca5e-4739-b97e-3352c86156b1.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/zSVUoPlO8FQOks8WrkF56xhNgTQ.png",
-    "rating": 6.9,
-    "status": "airing",
-    "language": "it"
-  },
-  {
-    "id": "9553-carl-hiaasens-bad-monkey",
-    "kind": "series",
-    "title": "Carl Hiaasen’s Bad Monkey",
-    "overview": "Un detective diventato ispettore di ristoranti nel sud della Florida viene trascinato in un mondo di avidità e corruzione dopo che un turista trova un braccio mozzato mentre pesca. E sì, c’è anche una scimmia.",
-    "genres": [
+      "Dramma",
       "Crime",
       "Commedia"
     ],
     "duration": 0,
-    "releaseDate": "2024-08-13",
+    "releaseDate": "2026-12-18",
     "seasons": [
       {
         "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": "Stagione 2"
+        "name": "Stagione 1"
       }
     ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/jFDfVnNyTn9AuQKOTb1FfPjUNUM.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/2321e4f0-2f00-4bd0-9e6b-18276d1255cf.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/tRAwCYEbro1RiWzHvwhSYCzEmr7.png",
-    "rating": 7.7,
+    "posterURL": "https://image.tmdb.org/t/p/w780/rwHlXNKcFVK9uMzIQSzjqcZbGtd.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/9e8ee9d2-8524-4c1a-a13f-36cc7e1fb13e.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/dncNg4ZWGOB9QEZql5ew7DfctGf.png",
+    "rating": 8.7,
     "status": "airing",
     "language": "it"
   },
   {
-    "id": "66660-chiara",
+    "id": "12826-avengers-doomsday",
     "kind": "movie",
-    "title": "Chiara",
-    "overview": "L'influencer Chiara Ferragni parla per la prima volta del clamoroso scandalo che ha travolto la sua carriera e segnato la fine del suo matrimonio da copertina.",
+    "title": "Avengers: Doomsday",
+    "overview": "Gli universi collidono e la Saga del Multiverso dà inizio al suo capitolo finale in Avengers: Doomsday dei Marvel Studios. Amati eroi di tre universi distinti saranno messi su una rotta di collisione mortale e dovranno affrontare una minaccia esistenziale diversa da qualsiasi cosa abbiano mai incontrato. Questo epico film getterà le basi per il futuro del Marvel Cinematic Universe.",
     "genres": [
-      "Documentario"
+      "Fantascienza"
     ],
-    "duration": 6480,
-    "releaseDate": "2026-11-23",
-    "posterURL": "https://image.tmdb.org/t/p/w780/kW9mzb9wd4qFBMOdKBhR6OFn9In.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/eebb20bc-e1c3-41b5-bf57-38f94379d487.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/fCIH9fQnxDRRCxKXuyGbSVjKSyI.png",
-    "rating": 4.6,
-    "status": "ended",
-    "language": "it"
-  },
-  {
-    "id": "66659-scontrarsi-a-natale",
-    "kind": "movie",
-    "title": "Scontrarsi a Natale",
-    "overview": "Ryan Mitchell (Chris Briney) e Hannah Hendricks (Michelle Randolph), due editor rivali, rimangono bloccati da una tempesta di neve durante le feste e noleggiano un'auto per andare a New York, dove li attende un accordo decisivo per le loro carriere. Tra imprevisti e deviazioni nelle cittadine di provincia, la magia del Natale scioglierà la loro rivalità, lasciando spazio a qualcosa di inaspettato.",
-    "genres": [
-      "Commedia",
-      "Romance"
-    ],
-    "duration": 6420,
-    "releaseDate": "2026-11-23",
-    "posterURL": "https://image.tmdb.org/t/p/w780/mHW2L9jNxXj0maTu39VdbNQ4PJv.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/cc7183c0-475a-45ac-9506-bf1ac446479b.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/59Pp7g2RCyIIM9nIK4doGQMnOCr.png",
-    "rating": 7.1,
-    "status": "ended",
-    "language": "it"
-  },
-  {
-    "id": "10647-piedone-uno-sbirro-a-napoli",
-    "kind": "series",
-    "title": "Piedone - Uno sbirro a Napoli",
-    "overview": "Per Vincenzo Palmieri tornare a Napoli significa chiudere i conti con il passato. Allievo del popolare Commissario Rizzo, detto Piedone, dovrà conquistare la fiducia della sua nuova squadra e dimostrare che i suoi metodi anticonvenzionali sono l’arma migliore per risolvere i casi in una città complessa come la sua. La commissaria Sonia Ascarelli, una poliziotta determinata e molto diversa da lui, gli darà decisamente del filo da torcere. Tra un’indagine e l’altra, in cui non mancheranno colpi di scena e sorrisi, Vincenzo proverà a fare pace con i propri fantasmi in una città che ha sempre qualcosa da insegnare.",
-    "genres": [
-      "Crime",
-      "Commedia",
-      "Action & Adventure"
-    ],
-    "duration": 0,
-    "releaseDate": "2024-12-02",
-    "seasons": [
-      {
-        "number": 1,
-        "name": null
-      },
-      {
-        "number": 2,
-        "name": "Stagione 2"
-      }
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/hJDnKMt2EmOlKO858RrvWu6WHZf.jpg",
-    "backdropURL": "https://cdn.streamingcommunityz.place/images/4dfd5ec4-013f-4c30-84b0-2da6b26daf53.webp",
-    "logoURL": "https://image.tmdb.org/t/p/w500/ors5cHDBtr9sb6oMmXU2aks5ZOo.png",
-    "rating": 6.5,
-    "status": "airing",
+    "duration": 9060,
+    "releaseDate": "2026-12-17",
+    "posterURL": "https://image.tmdb.org/t/p/w780/gyYdLwD4wC4r3j1X4h36daTVOa.jpg",
+    "backdropURL": "https://cdn.streamingcommunityz.phd/images/11ace15f-975f-4551-8c63-4cabe86adec3.webp",
+    "logoURL": "https://image.tmdb.org/t/p/w500/ggTGX5lMwzoSbm2WmlAFBK0EQdO.png",
+    "rating": 7.4,
+    "status": "upcoming",
     "language": "it"
   }
 ]
