@@ -16,6 +16,9 @@ jobs:
   update-feed-cache:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.check_changes.outputs.changed }}
+      commit_sha: ${{ steps.commit_push.outputs.commit_sha }}
 
     steps:
       - name: Checkout repository
@@ -42,6 +45,7 @@ jobs:
           fi
 
       - name: Bump version, commit & push
+        id: commit_push
         if: steps.check_changes.outputs.changed == 'true'
         run: |
           bun --cwd=extensions/streaming-community pm version patch --no-git-tag-version
@@ -56,10 +60,15 @@ jobs:
             extensions/streaming-community/package.json
 
           git commit -m "chore(streaming-community): update feed cache (v${VERSION})"
+          git pull --rebase origin main
           git push
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Send repository_dispatch event
-        if: steps.check_changes.outputs.changed == 'true'
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          event-type: deploy-extensions
+  deploy:
+    needs: update-feed-cache
+    if: needs.update-feed-cache.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deploy-extensions.yml
+    with:
+      ref: ${{ needs.update-feed-cache.outputs.commit_sha }}

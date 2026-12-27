@@ -2,6 +2,7 @@
   "name": "teevi-extensions",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "bun@1.3.12",
   "workspaces": ["extensions/*", "packages/*"],
   "catalog": {
       "@teeviapp/vite": "^0.10.0",
