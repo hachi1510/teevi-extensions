@@ -14,6 +14,7 @@ import {
     fetchShowsByQuery as scFetchShowsByQuery,
     fetchVideoAssets as scFetchVideoAssets,
 } from "./api"
+import {resolveApiURL, rewriteCdnUrl} from "./api-url"
 import {fetchShow as imdbFetchShow, type IMDBShow,} from "./data-providers/imdb"
 import {fetchShow as tmdbFetchShow, type TMDBShow,} from "./data-providers/tmdb"
 import {mapSCEpisodeToTeeviShowEpisode, mapSCShowEntryToTeeviShowEntry, mapSCShowToTeeviShow,} from "./mappers"
@@ -79,11 +80,54 @@ async function fetchVideoAssets(id: string): Promise<TeeviVideoAsset[]> {
 }
 
 async function fetchFeedCollections(): Promise<TeeviFeedCollection[]> {
-    return collections as TeeviFeedCollection[]
+    const rawCollections = collections as TeeviFeedCollection[]
+    let apiUrl: URL
+    try {
+        apiUrl = await resolveApiURL()
+    } catch (error) {
+        console.warn(`Failed to resolve API URL for feed collections: ${error}`)
+        return rawCollections
+    }
+
+    return rawCollections.map((collection) => ({
+        ...collection,
+        ...(collection.imageURL
+            ? {imageURL: rewriteCdnUrl(collection.imageURL, apiUrl)}
+            : {}),
+        shows: collection.shows.map((show) => ({
+            ...show,
+            ...(show.posterURL
+                ? {posterURL: rewriteCdnUrl(show.posterURL, apiUrl)}
+                : {}),
+        })),
+    }))
 }
 
 async function fetchTrendingShows(): Promise<TeeviShow[]> {
-    return trendingShows as TeeviShow[]
+    const rawTrending = trendingShows as TeeviShow[]
+    let apiUrl: URL
+    try {
+        apiUrl = await resolveApiURL()
+    } catch (error) {
+        console.warn(`Failed to resolve API URL for trending shows: ${error}`)
+        return rawTrending
+    }
+
+    return rawTrending.map((show) => ({
+        ...show,
+        ...(show.posterURL
+            ? {posterURL: rewriteCdnUrl(show.posterURL, apiUrl)}
+            : {}),
+        ...(show.cleanPosterURL
+            ? {cleanPosterURL: rewriteCdnUrl(show.cleanPosterURL, apiUrl)}
+            : {}),
+        ...(show.backdropURL
+            ? {backdropURL: rewriteCdnUrl(show.backdropURL, apiUrl)}
+            : {}),
+        ...(show.logoURL
+            ? {logoURL: rewriteCdnUrl(show.logoURL, apiUrl)}
+            : {}),
+    }))
 }
 
 export default {

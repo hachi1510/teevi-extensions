@@ -1,7 +1,28 @@
 import { fetchHTMLDocument } from "@hachi/html-scraper"
 import { fetchVixcloudPlaylists } from "@hachi/vixcloud-scraper"
+import { getCdnOrigin, getCurrentApiURL, resolveApiURL } from "./api-url"
 
-const API_URL = new URL(import.meta.env.VITE_API_URL)
+async function withApiUrl<T>(
+  operation: (apiUrl: URL) => Promise<T>,
+): Promise<T> {
+  const initialUrl = await resolveApiURL()
+  try {
+    return await operation(initialUrl)
+  } catch (error) {
+    let refreshedUrl: URL
+    try {
+      refreshedUrl = await resolveApiURL({ forceRefresh: true })
+    } catch {
+      throw error
+    }
+
+    if (refreshedUrl.origin === initialUrl.origin) {
+      throw error
+    }
+
+    return await operation(refreshedUrl)
+  }
+}
 
 export type SCImage = {
   filename: string
@@ -110,14 +131,13 @@ export type SCVideoAsset = {
 export function findImageURL(
   images: SCImage[],
   type: SCImage["type"],
+  apiURL: URL | undefined = getCurrentApiURL(),
 ): string | undefined {
   const filename = images.find((img) => img.type === type)?.filename
-  if (!filename) {
+  if (!filename || !apiURL) {
     return undefined
   }
-  const cdnURL = new URL(`https://cdn.${API_URL.hostname}`)
-  const imageURL = new URL(`/images/${filename}`, cdnURL)
-  return imageURL.toString()
+  return new URL(`/images/${filename}`, getCdnOrigin(apiURL)).toString()
 }
 
 export async function fetchShowsFromArchive(
@@ -129,8 +149,12 @@ export async function fetchShowsFromArchive(
     }
   }
 
-  function createEndpoint(request: SCArchiveRequest, page: number): URL {
-    const endpoint = new URL(`it/archive`, API_URL)
+  function createEndpoint(
+    request: SCArchiveRequest,
+    page: number,
+    apiUrl: URL,
+  ): URL {
+    const endpoint = new URL(`it/archive`, apiUrl)
     if (request.sorting !== "release_date") {
       endpoint.searchParams.append("sort", request.sorting)
     }
@@ -175,15 +199,17 @@ export async function fetchShowsFromArchive(
   let shows: SCShowEntry[] = []
 
   while (pageToFetch < maximumPagesToFetch) {
-    const endpoint = createEndpoint(request, pageToFetch)
+    const data = await withApiUrl(async (apiUrl) => {
+      const endpoint = createEndpoint(request, pageToFetch, apiUrl)
 
-    const html = await fetchHTMLDocument(endpoint)
-    const json = html("#app").attr("data-page")
-    if (!json) {
-      throw new Error(`Failed to fetch shows from archive`)
-    }
+      const html = await fetchHTMLDocument(endpoint)
+      const json = html("#app").attr("data-page")
+      if (!json) {
+        throw new Error(`Failed to fetch shows from archive`)
+      }
 
-    const data = JSON.parse(json) as JSONData
+      return JSON.parse(json) as JSONData
+    })
 
     shows.push(...data.props.titles)
     pageToFetch++
@@ -213,17 +239,19 @@ export async function fetchShowsByQuery(query: string): Promise<SCShowEntry[]> {
     }
   }
 
-  const endpoint = new URL(`it/search`, API_URL)
-  endpoint.searchParams.append("q", query)
-  const html = await fetchHTMLDocument(endpoint)
+  return withApiUrl(async (apiUrl) => {
+    const endpoint = new URL(`it/search`, apiUrl)
+    endpoint.searchParams.append("q", query)
+    const html = await fetchHTMLDocument(endpoint)
 
-  const json = html("#app").attr("data-page")
-  if (!json) {
-    throw new Error(`Failed to fetch shows by query`)
-  }
+    const json = html("#app").attr("data-page")
+    if (!json) {
+      throw new Error(`Failed to fetch shows by query`)
+    }
 
-  const data = JSON.parse(json) as JSONData
-  return data.props.titles
+    const data = JSON.parse(json) as JSONData
+    return data.props.titles
+  })
 }
 
 export async function fetchShow(id: string): Promise<SCShow> {
@@ -237,19 +265,21 @@ export async function fetchShow(id: string): Promise<SCShow> {
     }
   }
 
-  const endpoint = new URL(`it/titles/${id}`, API_URL)
-  const html = await fetchHTMLDocument(endpoint)
+  return withApiUrl(async (apiUrl) => {
+    const endpoint = new URL(`it/titles/${id}`, apiUrl)
+    const html = await fetchHTMLDocument(endpoint)
 
-  const json = html("#app").attr("data-page")
-  if (!json) {
-    throw new Error("Failed to parse show data")
-  }
+    const json = html("#app").attr("data-page")
+    if (!json) {
+      throw new Error("Failed to parse show data")
+    }
 
-  const data = JSON.parse(json) as JSONData
-  const show = data.props.title
-  const related = data.props.sliders.find((s) => s.name === "related")?.titles
+    const data = JSON.parse(json) as JSONData
+    const show = data.props.title
+    const related = data.props.sliders.find((s) => s.name === "related")?.titles
 
-  return { ...show, related } satisfies SCShow
+    return { ...show, related } satisfies SCShow
+  })
 }
 
 export async function fetchEpisodes(
@@ -264,16 +294,18 @@ export async function fetchEpisodes(
     }
   }
 
-  const endpoint = new URL(`it/titles/${id}/season-${season}`, API_URL)
-  const html = await fetchHTMLDocument(endpoint)
+  return withApiUrl(async (apiUrl) => {
+    const endpoint = new URL(`it/titles/${id}/season-${season}`, apiUrl)
+    const html = await fetchHTMLDocument(endpoint)
 
-  const json = html("#app").attr("data-page")
-  if (!json) {
-    throw new Error("Failed to parse episodes")
-  }
+    const json = html("#app").attr("data-page")
+    if (!json) {
+      throw new Error("Failed to parse episodes")
+    }
 
-  const data = JSON.parse(json) as JSONData
-  return data.props.loadedSeason.episodes
+    const data = JSON.parse(json) as JSONData
+    return data.props.loadedSeason.episodes
+  })
 }
 
 function normalizeIframeMediaId(id: string): string {
@@ -288,17 +320,23 @@ function normalizeIframeMediaId(id: string): string {
 
 export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
   const normalizedId = normalizeIframeMediaId(id)
-  const endpoint = new URL(`it/iframe/${normalizedId}`, API_URL)
-  const html = await fetchHTMLDocument(endpoint, {
-    referer: API_URL.toString(),
+  const { endpoint, iframeURL } = await withApiUrl(async (apiUrl) => {
+    const endpoint = new URL(`it/iframe/${normalizedId}`, apiUrl)
+    const html = await fetchHTMLDocument(endpoint, {
+      referer: apiUrl.toString(),
+    })
+
+    const rawIframeURL = html("iframe").attr("src")?.trim()
+    if (!rawIframeURL) {
+      throw new Error("Failed to find video request URL")
+    }
+
+    return {
+      endpoint,
+      iframeURL: new URL(rawIframeURL, apiUrl),
+    }
   })
 
-  const rawIframeURL = html("iframe").attr("src")?.trim()
-  if (!rawIframeURL) {
-    throw new Error("Failed to find video request URL")
-  }
-
-  const iframeURL = new URL(rawIframeURL, API_URL)
   const playlistURLs = await fetchVixcloudPlaylists(iframeURL, {
     referer: endpoint.toString(),
   })
