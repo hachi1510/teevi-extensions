@@ -1,5 +1,5 @@
 import { fetchHTMLDocument } from "@hachi/html-scraper"
-import { fetchVixcloudPlaylist } from "@hachi/vixcloud-scraper"
+import { fetchVixcloudPlaylists } from "@hachi/vixcloud-scraper"
 
 const API_URL = new URL(import.meta.env.VITE_API_URL)
 
@@ -276,19 +276,35 @@ export async function fetchEpisodes(
   return data.props.loadedSeason.episodes
 }
 
-export async function fetchVideoAsset(id: string): Promise<SCVideoAsset> {
-  const endpoint = new URL(`it/iframe/${id}`, API_URL)
-  const html = await fetchHTMLDocument(endpoint)
+function normalizeIframeMediaId(id: string): string {
+  const trimmed = id.trim()
+  const [pathPart, queryPart] = trimmed.split("?", 2)
+  const [showId] = pathPart.split("-")
+  if (!showId) {
+    throw new Error(`Invalid video asset ID: ${id}`)
+  }
+  return queryPart ? `${showId}?${queryPart}` : showId
+}
 
-  const iframeURL = html("iframe").attr("src")
-  if (!iframeURL) {
+export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
+  const normalizedId = normalizeIframeMediaId(id)
+  const endpoint = new URL(`it/iframe/${normalizedId}`, API_URL)
+  const html = await fetchHTMLDocument(endpoint, {
+    referer: API_URL.toString(),
+  })
+
+  const rawIframeURL = html("iframe").attr("src")?.trim()
+  if (!rawIframeURL) {
     throw new Error("Failed to find video request URL")
   }
 
-  const vixcloudURL = await fetchVixcloudPlaylist(new URL(iframeURL))
+  const iframeURL = new URL(rawIframeURL, API_URL)
+  const playlistURLs = await fetchVixcloudPlaylists(iframeURL, {
+    referer: endpoint.toString(),
+  })
 
-  return {
-    url: vixcloudURL.toString(),
-    referer: iframeURL,
-  }
+  return playlistURLs.map((playlistURL) => ({
+    url: playlistURL.toString(),
+    referer: iframeURL.toString(),
+  }))
 }

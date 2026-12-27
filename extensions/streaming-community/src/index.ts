@@ -12,7 +12,7 @@ import {
     fetchEpisodes as scFetchEpisodes,
     fetchShow as scFetchShow,
     fetchShowsByQuery as scFetchShowsByQuery,
-    fetchVideoAsset as scFetchVideoAsset,
+    fetchVideoAssets as scFetchVideoAssets,
 } from "./api"
 import {fetchShow as imdbFetchShow, type IMDBShow,} from "./data-providers/imdb"
 import {fetchShow as tmdbFetchShow, type TMDBShow,} from "./data-providers/tmdb"
@@ -63,16 +63,19 @@ async function fetchEpisodes(
 }
 
 async function fetchVideoAssets(id: string): Promise<TeeviVideoAsset[]> {
-    const videoAsset = await scFetchVideoAsset(id)
-    const headers: Record<string, string> = {
-        Referer: videoAsset.referer,
-    }
+    const videoAssets = await scFetchVideoAssets(id)
 
-    if (globalThis.Teevi?.userAgent) {
-        headers["User-Agent"] = globalThis.Teevi.userAgent
-    }
+    return videoAssets.map((videoAsset) => {
+        const headers: Record<string, string> = {
+            Referer: videoAsset.referer,
+        }
 
-    return [{url: videoAsset.url, headers}]
+        if (globalThis.Teevi?.userAgent) {
+            headers["User-Agent"] = globalThis.Teevi.userAgent
+        }
+
+        return { url: videoAsset.url, headers }
+    })
 }
 
 async function fetchFeedCollections(): Promise<TeeviFeedCollection[]> {
