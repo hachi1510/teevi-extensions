@@ -17,65 +17,74 @@ import {
 import {resolveApiURL, rewriteCdnUrl} from "./api-url"
 import {fetchShow as imdbFetchShow, type IMDBShow,} from "./data-providers/imdb"
 import {fetchShow as tmdbFetchShow, type TMDBShow,} from "./data-providers/tmdb"
+import {withUserFacingError} from "./errors"
 import {mapSCEpisodeToTeeviShowEpisode, mapSCShowEntryToTeeviShowEntry, mapSCShowToTeeviShow,} from "./mappers"
 import collections from "../assets/feed_collections_cache.json"
 import trendingShows from "../assets/feed_trending_shows_cache.json"
 
 async function fetchShowsByQuery(query: string): Promise<TeeviShowEntry[]> {
-    const shows = await scFetchShowsByQuery(query)
-    return shows.map((show) => mapSCShowEntryToTeeviShowEntry(show))
+    return withUserFacingError("search", async () => {
+        const shows = await scFetchShowsByQuery(query)
+        return shows.map((show) => mapSCShowEntryToTeeviShowEntry(show))
+    })
 }
 
 async function fetchShow(id: string): Promise<TeeviShow> {
-    const show = await scFetchShow(id)
-    const teeviShow = mapSCShowToTeeviShow(id, show)
+    return withUserFacingError("show", async () => {
+        const show = await scFetchShow(id)
+        const teeviShow = mapSCShowToTeeviShow(id, show)
 
-    let tmdbShow: TMDBShow | undefined
-    let imdbShow: IMDBShow | undefined
+        let tmdbShow: TMDBShow | undefined
+        let imdbShow: IMDBShow | undefined
 
-    try {
-        if (show.tmdb_id) {
-            tmdbShow = await tmdbFetchShow({id: show.tmdb_id, kind: show.type})
-        } else if (show.imdb_id) {
-            imdbShow = await imdbFetchShow(show.imdb_id)
+        try {
+            if (show.tmdb_id) {
+                tmdbShow = await tmdbFetchShow({id: show.tmdb_id, kind: show.type})
+            } else if (show.imdb_id) {
+                imdbShow = await imdbFetchShow(show.imdb_id)
+            }
+        } catch (error) {
+            console.error(`Failed to fetch additional data: ${error}`)
         }
-    } catch (error) {
-        console.error(`Failed to fetch additional data: ${error}`)
-    }
 
-    teeviShow.posterURL =
-        tmdbShow?.poster || imdbShow?.image || teeviShow.posterURL
-    teeviShow.backdropURL = tmdbShow?.backdrop || teeviShow.backdropURL
-    teeviShow.logoURL = tmdbShow?.logo || teeviShow.logoURL
+        teeviShow.posterURL =
+            tmdbShow?.poster || imdbShow?.image || teeviShow.posterURL
+        teeviShow.backdropURL = tmdbShow?.backdrop || teeviShow.backdropURL
+        teeviShow.logoURL = tmdbShow?.logo || teeviShow.logoURL
 
-    return teeviShow
+        return teeviShow
+    })
 }
 
 async function fetchEpisodes(
     id: string,
     season: number
 ): Promise<TeeviShowEpisode[]> {
-    const [showId] = id.split("-")
-    const episodes = await scFetchEpisodes(id, season)
+    return withUserFacingError("episodes", async () => {
+        const [showId] = id.split("-")
+        const episodes = await scFetchEpisodes(id, season)
 
-    return episodes.map((episode) => {
-        return mapSCEpisodeToTeeviShowEpisode(showId, episode)
+        return episodes.map((episode) => {
+            return mapSCEpisodeToTeeviShowEpisode(showId, episode)
+        })
     })
 }
 
 async function fetchVideoAssets(id: string): Promise<TeeviVideoAsset[]> {
-    const videoAssets = await scFetchVideoAssets(id)
+    return withUserFacingError("video", async () => {
+        const videoAssets = await scFetchVideoAssets(id)
 
-    return videoAssets.map((videoAsset) => {
-        const headers: Record<string, string> = {
-            Referer: videoAsset.referer,
-        }
+        return videoAssets.map((videoAsset) => {
+            const headers: Record<string, string> = {
+                Referer: videoAsset.referer,
+            }
 
-        if (globalThis.Teevi?.userAgent) {
-            headers["User-Agent"] = globalThis.Teevi.userAgent
-        }
+            if (globalThis.Teevi?.userAgent) {
+                headers["User-Agent"] = globalThis.Teevi.userAgent
+            }
 
-        return { url: videoAsset.url, headers }
+            return { url: videoAsset.url, headers }
+        })
     })
 }
 

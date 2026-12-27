@@ -1,6 +1,28 @@
-import { fetchHTMLDocument } from "@hachi/html-scraper"
+import { type CheerioAPI, fetchHTMLDocument } from "@hachi/html-scraper"
 import { fetchVixcloudPlaylists } from "@hachi/vixcloud-scraper"
 import { getCdnOrigin, getCurrentApiURL, resolveApiURL } from "./api-url"
+import { detectHtmlIssueCode, StreamingCommunityError } from "./errors"
+
+function extractInertiaPageData<T>(html: CheerioAPI, context: string): T {
+  const json = html("#app").attr("data-page")
+  if (!json) {
+    const htmlIssue = detectHtmlIssueCode(html)
+    throw new StreamingCommunityError(
+      htmlIssue ?? "SITE_DATA_UNEXPECTED",
+      `Failed to extract page data for ${context}`,
+    )
+  }
+
+  try {
+    return JSON.parse(json) as T
+  } catch (error) {
+    throw new StreamingCommunityError(
+      "SITE_DATA_UNEXPECTED",
+      `Failed to parse JSON data for ${context}`,
+      error,
+    )
+  }
+}
 
 async function withApiUrl<T>(
   operation: (apiUrl: URL) => Promise<T>,
@@ -203,12 +225,15 @@ export async function fetchShowsFromArchive(
       const endpoint = createEndpoint(request, pageToFetch, apiUrl)
 
       const html = await fetchHTMLDocument(endpoint)
-      const json = html("#app").attr("data-page")
-      if (!json) {
-        throw new Error(`Failed to fetch shows from archive`)
+      const data = extractInertiaPageData<JSONData>(html, "archive")
+      if (!Array.isArray(data?.props?.titles)) {
+        throw new StreamingCommunityError(
+          "SITE_DATA_UNEXPECTED",
+          "Archive response is missing titles list",
+        )
       }
 
-      return JSON.parse(json) as JSONData
+      return data
     })
 
     shows.push(...data.props.titles)
@@ -244,21 +269,25 @@ export async function fetchShowsByQuery(query: string): Promise<SCShowEntry[]> {
     endpoint.searchParams.append("q", query)
     const html = await fetchHTMLDocument(endpoint)
 
-    const json = html("#app").attr("data-page")
-    if (!json) {
-      throw new Error(`Failed to fetch shows by query`)
+    const data = extractInertiaPageData<JSONData>(html, "search")
+    if (!Array.isArray(data?.props?.titles)) {
+      throw new StreamingCommunityError(
+        "SITE_DATA_UNEXPECTED",
+        "Search response is missing titles list",
+      )
     }
 
-    const data = JSON.parse(json) as JSONData
     return data.props.titles
   })
 }
 
 export async function fetchShow(id: string): Promise<SCShow> {
   type JSONData = {
-    props: {
-      title: Omit<SCShow, "related">
-      sliders: {
+    component?: string
+    props?: {
+      status?: number
+      title?: Omit<SCShow, "related">
+      sliders?: {
         name: string
         titles: SCShowEntry[]
       }[]
@@ -269,14 +298,25 @@ export async function fetchShow(id: string): Promise<SCShow> {
     const endpoint = new URL(`it/titles/${id}`, apiUrl)
     const html = await fetchHTMLDocument(endpoint)
 
-    const json = html("#app").attr("data-page")
-    if (!json) {
-      throw new Error("Failed to parse show data")
+    const data = extractInertiaPageData<JSONData>(html, `show ${id}`)
+    const show = data?.props?.title
+    if (!show) {
+      if (
+        data?.component?.toLowerCase().includes("error") ||
+        data?.props?.status === 404
+      ) {
+        throw new StreamingCommunityError(
+          "CONTENT_NOT_FOUND",
+          `Show not found: ${id}`,
+        )
+      }
+      throw new StreamingCommunityError(
+        "SITE_DATA_UNEXPECTED",
+        `Show response is missing title data for ${id}`,
+      )
     }
 
-    const data = JSON.parse(json) as JSONData
-    const show = data.props.title
-    const related = data.props.sliders.find((s) => s.name === "related")?.titles
+    const related = data.props?.sliders?.find((s) => s.name === "related")?.titles
 
     return { ...show, related } satisfies SCShow
   })
@@ -287,10 +327,10 @@ export async function fetchEpisodes(
   season: number,
 ): Promise<SCEpisode[]> {
   type JSONData = {
-    props: {
-      loadedSeason: {
-        episodes: SCEpisode[]
-      }
+    props?: {
+      loadedSeason?: {
+        episodes?: SCEpisode[]
+      } | null
     }
   }
 
@@ -298,13 +338,26 @@ export async function fetchEpisodes(
     const endpoint = new URL(`it/titles/${id}/season-${season}`, apiUrl)
     const html = await fetchHTMLDocument(endpoint)
 
-    const json = html("#app").attr("data-page")
-    if (!json) {
-      throw new Error("Failed to parse episodes")
+    const data = extractInertiaPageData<JSONData>(
+      html,
+      `episodes for ${id} season ${season}`,
+    )
+    const loadedSeason = data?.props?.loadedSeason
+    if (!loadedSeason) {
+      throw new StreamingCommunityError(
+        "CONTENT_NOT_FOUND",
+        `Season ${season} not found for ${id}`,
+      )
     }
 
-    const data = JSON.parse(json) as JSONData
-    return data.props.loadedSeason.episodes
+    if (!Array.isArray(loadedSeason.episodes)) {
+      throw new StreamingCommunityError(
+        "SITE_DATA_UNEXPECTED",
+        `Episodes response is missing episodes list for ${id} season ${season}`,
+      )
+    }
+
+    return loadedSeason.episodes
   })
 }
 
@@ -313,7 +366,10 @@ function normalizeIframeMediaId(id: string): string {
   const [pathPart, queryPart] = trimmed.split("?", 2)
   const [showId] = pathPart.split("-")
   if (!showId) {
-    throw new Error(`Invalid video asset ID: ${id}`)
+    throw new StreamingCommunityError(
+      "INVALID_MEDIA_ID",
+      `Invalid video asset ID: ${id}`,
+    )
   }
   return queryPart ? `${showId}?${queryPart}` : showId
 }
@@ -328,18 +384,40 @@ export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
 
     const rawIframeURL = html("iframe").attr("src")?.trim()
     if (!rawIframeURL) {
-      throw new Error("Failed to find video request URL")
+      const htmlIssue = detectHtmlIssueCode(html)
+      throw new StreamingCommunityError(
+        htmlIssue ?? "VIDEO_SOURCE_MISSING",
+        "Failed to find video request URL",
+      )
+    }
+
+    let iframeURL: URL
+    try {
+      iframeURL = new URL(rawIframeURL, apiUrl)
+    } catch (error) {
+      throw new StreamingCommunityError(
+        "VIDEO_SOURCE_INVALID",
+        `Invalid video iframe URL: ${rawIframeURL}`,
+        error,
+      )
     }
 
     return {
       endpoint,
-      iframeURL: new URL(rawIframeURL, apiUrl),
+      iframeURL,
     }
   })
 
   const playlistURLs = await fetchVixcloudPlaylists(iframeURL, {
     referer: endpoint.toString(),
   })
+
+  if (playlistURLs.length === 0) {
+    throw new StreamingCommunityError(
+      "VIDEO_STREAM_NOT_FOUND",
+      "No playable video streams found",
+    )
+  }
 
   return playlistURLs.map((playlistURL) => ({
     url: playlistURL.toString(),

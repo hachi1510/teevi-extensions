@@ -1,4 +1,5 @@
 import { cheerio } from "@hachi/html-scraper"
+import { StreamingCommunityError } from "./errors"
 
 export const TELEGRAPH_API_URL =
   "https://api.telegra.ph/getPage/Link-Aggiornato-StreamingCommunity-09-29?return_content=true"
@@ -173,65 +174,106 @@ export function rewriteCdnUrl(
   return `${cdnOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`
 }
 
-async function fetchFromTelegraphApi(): Promise<URL | undefined> {
-  const response = await fetch(TELEGRAPH_API_URL, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-    },
-  })
+type TelegraphAttemptResult =
+  | { ok: true; url: URL }
+  | { ok: false; kind: "network" | "http" | "not_found"; cause?: unknown }
+
+type FreshUrlResult =
+  | { ok: true; url: URL }
+  | {
+      ok: false
+      reason:
+        | "ADDRESS_SOURCE_UNREACHABLE"
+        | "ADDRESS_SOURCE_UNAVAILABLE"
+        | "ADDRESS_NOT_FOUND"
+      cause?: unknown
+    }
+
+async function fetchFromTelegraphApi(): Promise<TelegraphAttemptResult> {
+  let response: Response
+  try {
+    response = await fetch(TELEGRAPH_API_URL, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    })
+  } catch (error) {
+    return { ok: false, kind: "network", cause: error }
+  }
 
   if (!response.ok) {
-    return undefined
+    return { ok: false, kind: "http" }
   }
 
-  const data = (await response.json()) as TelegraphApiResponse
+  let data: TelegraphApiResponse
+  try {
+    data = (await response.json()) as TelegraphApiResponse
+  } catch (error) {
+    return { ok: false, kind: "not_found", cause: error }
+  }
+
   if (!data?.ok || !data.result) {
-    return undefined
+    return { ok: false, kind: "not_found" }
   }
 
-  return extractApiUrlFromTelegraphContent(
+  const url = extractApiUrlFromTelegraphContent(
     data.result.content,
     data.result.description,
   )
+  return url ? { ok: true, url } : { ok: false, kind: "not_found" }
 }
 
-async function fetchFromTelegraphHtml(): Promise<URL | undefined> {
-  const response = await fetch(TELEGRAPH_HTML_URL, {
-    method: "GET",
-    headers: {
-      Accept: "text/html, application/xhtml+xml",
-    },
-  })
+async function fetchFromTelegraphHtml(): Promise<TelegraphAttemptResult> {
+  let response: Response
+  try {
+    response = await fetch(TELEGRAPH_HTML_URL, {
+      method: "GET",
+      headers: {
+        Accept: "text/html, application/xhtml+xml",
+      },
+    })
+  } catch (error) {
+    return { ok: false, kind: "network", cause: error }
+  }
 
   if (!response.ok) {
-    return undefined
+    return { ok: false, kind: "http" }
   }
 
-  const html = await response.text()
-  return extractApiUrlFromHtml(html)
+  let html: string
+  try {
+    html = await response.text()
+  } catch (error) {
+    return { ok: false, kind: "network", cause: error }
+  }
+  const url = extractApiUrlFromHtml(html)
+  return url ? { ok: true, url } : { ok: false, kind: "not_found" }
 }
 
-async function fetchFreshUrl(): Promise<URL | undefined> {
-  try {
-    const apiUrl = await fetchFromTelegraphApi()
-    if (apiUrl) {
-      return apiUrl
-    }
-  } catch {
-    // Fall through to HTML fallback
+async function fetchFreshUrl(): Promise<FreshUrlResult> {
+  const apiResult = await fetchFromTelegraphApi()
+  if (apiResult.ok) {
+    return apiResult
   }
 
-  try {
-    const htmlUrl = await fetchFromTelegraphHtml()
-    if (htmlUrl) {
-      return htmlUrl
-    }
-  } catch {
-    // Handled by caller
+  const htmlResult = await fetchFromTelegraphHtml()
+  if (htmlResult.ok) {
+    return htmlResult
   }
 
-  return undefined
+  const reason =
+    apiResult.kind === "not_found" || htmlResult.kind === "not_found"
+      ? "ADDRESS_NOT_FOUND"
+      : apiResult.kind === "http" || htmlResult.kind === "http"
+        ? "ADDRESS_SOURCE_UNAVAILABLE"
+        : "ADDRESS_SOURCE_UNREACHABLE"
+
+  return {
+    ok: false,
+    reason,
+    cause: htmlResult.cause ?? apiResult.cause,
+  }
 }
 
 export function getCurrentApiURL(): URL | undefined {
@@ -264,23 +306,25 @@ export async function resolveApiURL(
   }
 
   const request = (async () => {
-    const resolved = await fetchFreshUrl()
-    if (resolved) {
+    const result = await fetchFreshUrl()
+    if (result.ok) {
       const fetchedAt = Date.now()
       cached = {
-        url: cloneUrl(resolved),
+        url: cloneUrl(result.url),
         fetchedAt,
         expiresAt: fetchedAt + DEFAULT_TTL_MS,
       }
-      return resolved
+      return result.url
     }
 
     if (cached) {
       return cloneUrl(cached.url)
     }
 
-    throw new Error(
+    throw new StreamingCommunityError(
+      result.reason,
       "Failed to resolve StreamingCommunity API URL from Telegraph",
+      result.cause,
     )
   })()
 

@@ -12,6 +12,7 @@ import {
   TELEGRAPH_API_URL,
   TELEGRAPH_HTML_URL,
 } from "./api-url"
+import { StreamingCommunityError } from "./errors"
 
 const originalFetch = globalThis.fetch
 const originalDateNow = Date.now
@@ -361,6 +362,63 @@ describe("resolveApiURL", () => {
     await expect(resolveApiURL()).rejects.toThrow(
       "Failed to resolve StreamingCommunity API URL from Telegraph",
     )
+  })
+
+  it("classifies Telegraph failures into structured StreamingCommunityError codes", async () => {
+    // Both network errors -> ADDRESS_SOURCE_UNREACHABLE
+    resetApiUrlCache()
+    stubFetch(async () => {
+      throw new TypeError("Failed to fetch")
+    })
+    let err: unknown
+    try {
+      await resolveApiURL()
+    } catch (error) {
+      err = error
+    }
+    expect(err).toBeInstanceOf(StreamingCommunityError)
+    expect((err as StreamingCommunityError).code).toBe(
+      "ADDRESS_SOURCE_UNREACHABLE",
+    )
+
+    // Both HTTP errors -> ADDRESS_SOURCE_UNAVAILABLE
+    resetApiUrlCache()
+    stubFetch(async (input) => {
+      const status = input.toString() === TELEGRAPH_API_URL ? 500 : 503
+      return new Response("Unavailable", { status })
+    })
+    err = undefined
+    try {
+      await resolveApiURL()
+    } catch (error) {
+      err = error
+    }
+    expect(err).toBeInstanceOf(StreamingCommunityError)
+    expect((err as StreamingCommunityError).code).toBe(
+      "ADDRESS_SOURCE_UNAVAILABLE",
+    )
+
+    // Reachable 200 OK with no valid link -> ADDRESS_NOT_FOUND
+    resetApiUrlCache()
+    stubFetch(async (input) => {
+      if (input.toString() === TELEGRAPH_API_URL) {
+        return createJsonResponse({
+          ok: true,
+          result: {
+            content: [{ tag: "p", children: ["No link here"] }],
+          },
+        })
+      }
+      return createHtmlResponse("<article><p>Still nothing</p></article>")
+    })
+    err = undefined
+    try {
+      await resolveApiURL()
+    } catch (error) {
+      err = error
+    }
+    expect(err).toBeInstanceOf(StreamingCommunityError)
+    expect((err as StreamingCommunityError).code).toBe("ADDRESS_NOT_FOUND")
   })
 })
 

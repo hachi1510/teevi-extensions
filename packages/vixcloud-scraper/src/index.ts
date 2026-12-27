@@ -1,7 +1,27 @@
-import { fetchHTMLDocument } from "@hachi/html-scraper"
+import { fetchHTMLDocument, isBotProtectionHtml } from "@hachi/html-scraper"
 
 export type VixcloudFetchOptions = {
   referer?: string
+}
+
+export type VixcloudErrorCode =
+  | "INVALID_EMBED_URL"
+  | "FETCH_FAILED"
+  | "ACCESS_BLOCKED"
+  | "PLAYLIST_NOT_FOUND"
+  | "PLAYLIST_TOKEN_NOT_FOUND"
+
+export class VixcloudError extends Error {
+  readonly code: VixcloudErrorCode
+  readonly cause?: unknown
+
+  constructor(code: VixcloudErrorCode, message: string, cause?: unknown) {
+    super(message)
+    Object.setPrototypeOf(this, new.target.prototype)
+    this.name = "VixcloudError"
+    this.code = code
+    this.cause = cause
+  }
 }
 
 export async function fetchVixcloudPlaylists(
@@ -10,10 +30,19 @@ export async function fetchVixcloudPlaylists(
 ): Promise<URL[]> {
   const id = extractEmbedId(source)
 
-  const html = await fetchHTMLDocument(
-    source,
-    options.referer ? { referer: options.referer } : {}
-  )
+  let html: Awaited<ReturnType<typeof fetchHTMLDocument>>
+  try {
+    html = await fetchHTMLDocument(
+      source,
+      options.referer ? { referer: options.referer } : {}
+    )
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : `Failed to fetch Vixcloud embed: ${String(error)}`
+    throw new VixcloudError("FETCH_FAILED", message, error)
+  }
 
   const scriptContents = html("script")
     .toArray()
@@ -50,12 +79,21 @@ export async function fetchVixcloudPlaylists(
     : null
 
   if (!paramsBlock) {
-    throw new Error("Playlist not found")
+    if (isBotProtectionHtml(html.html())) {
+      throw new VixcloudError(
+        "ACCESS_BLOCKED",
+        "Vixcloud access blocked by bot protection"
+      )
+    }
+    throw new VixcloudError("PLAYLIST_NOT_FOUND", "Playlist not found")
   }
 
   const extractedParams = extractParams(paramsBlock)
   if (!extractedParams.some(([key]) => key === "token")) {
-    throw new Error("Playlist token not found")
+    throw new VixcloudError(
+      "PLAYLIST_TOKEN_NOT_FOUND",
+      "Playlist token not found"
+    )
   }
 
   let masterPlaylistUrl: string | undefined
@@ -129,7 +167,7 @@ export async function fetchVixcloudPlaylist(
 ): Promise<URL> {
   const playlists = await fetchVixcloudPlaylists(source, options)
   if (playlists.length === 0) {
-    throw new Error("Playlist not found")
+    throw new VixcloudError("PLAYLIST_NOT_FOUND", "Playlist not found")
   }
   return playlists[0]
 }
@@ -138,7 +176,10 @@ function extractEmbedId(source: URL): string {
   const match = source.pathname.match(/\/embed\/(?:[^/]+\/)*([^/]+)/)
   const id = match?.[1]?.trim()
   if (!id) {
-    throw new Error("Missing ID from vixcloud url")
+    throw new VixcloudError(
+      "INVALID_EMBED_URL",
+      "Missing ID from vixcloud url"
+    )
   }
   return id
 }
