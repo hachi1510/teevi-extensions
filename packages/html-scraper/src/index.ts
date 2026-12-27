@@ -196,6 +196,19 @@ export async function fetchHTMLDocument(
     )
   }
 
-  const body = await response.text()
+  let body: string
+  try {
+    body = await response.text()
+  } catch (error) {
+    const kind: HTMLFetchErrorKind = isTimeoutError(error)
+      ? "timeout"
+      : "network"
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new HTMLFetchError(`Failed to read HTML from ${url}: ${detail}`, {
+      kind,
+      url,
+      cause: error,
+    })
+  }
   return load(body)
 }

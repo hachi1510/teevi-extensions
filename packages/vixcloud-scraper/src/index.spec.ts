@@ -135,4 +135,172 @@ describe("fetchVixcloudPlaylists", () => {
       "https://vixcloud.co/playlist/12345?token=abc123&expires=9999999999&b=1&h=1&lang=it"
     )
   })
+
+  it("handles minimal JSC URL/URLSearchParams shims without set/delete and undefined get()", async () => {
+    const NativeURL = globalThis.URL
+    class MinimalURLSearchParams {
+      private entries: Array<[string, string]> = []
+      private getQuery: () => string
+      private onChange: (query: string) => void
+
+      constructor(
+        initial: string,
+        getQuery: () => string,
+        onChange: (query: string) => void
+      ) {
+        this.getQuery = getQuery
+        this.onChange = onChange
+        const cleaned = initial.startsWith("?") ? initial.slice(1) : initial
+        if (cleaned) {
+          for (const pair of cleaned.split("&")) {
+            if (!pair) continue
+            const eq = pair.indexOf("=")
+            const k = eq === -1 ? pair : pair.slice(0, eq)
+            const v = eq === -1 ? "" : pair.slice(eq + 1)
+            this.entries.push([
+              decodeURIComponent(k.replace(/\+/g, " ")),
+              decodeURIComponent(v.replace(/\+/g, " ")),
+            ])
+          }
+        }
+      }
+
+      get(key: string): string | undefined {
+        const match = this.entries.find(([k]) => k === key)
+        return match ? match[1] : undefined
+      }
+
+      has(key: string): boolean {
+        return this.entries.some(([k]) => k === key)
+      }
+
+      append(key: string, value: string): void {
+        this.entries.push([key, value])
+        const nextQuery = this.entries
+          .map(
+            ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`
+          )
+          .join("&")
+        this.onChange(nextQuery)
+      }
+    }
+
+    class MinimalURL {
+      private inner: InstanceType<typeof NativeURL>
+      searchParams: MinimalURLSearchParams
+
+      constructor(input: string, base?: string | MinimalURL) {
+        this.inner =
+          base !== undefined
+            ? new NativeURL(input, base.toString())
+            : new NativeURL(input)
+        this.searchParams = new MinimalURLSearchParams(
+          this.inner.search,
+          () => this.inner.search,
+          (q) => {
+            this.inner.search = q
+          }
+        )
+      }
+
+      get origin(): string {
+        return this.inner.origin
+      }
+      get protocol(): string {
+        return this.inner.protocol
+      }
+      get host(): string {
+        return this.inner.host
+      }
+      get pathname(): string {
+        return this.inner.pathname
+      }
+      get search(): string {
+        return this.inner.search
+      }
+      toString(): string {
+        return this.inner.toString()
+      }
+    }
+
+    globalThis.URL = MinimalURL as unknown as typeof URL
+    try {
+      stubFetch(async () =>
+        htmlResponse(`
+          <html><script>
+            window.streams = [
+              {"name":"Server1","active":false,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=1&token=old"},
+              {"name":"Server2","active":true,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=0"}
+            ];
+            window.masterPlaylist = {
+              params: {
+                'token': 'fresh-token',
+                'expires': '1803526226',
+                'asn': ''
+              },
+              url: 'https://vixcloud.cc/playlist/804229'
+            };
+            window.canPlayFHD = false
+          </script></html>
+        `)
+      )
+
+      const source = new MinimalURL(
+        "https://vixcloud.cc/embed/804229?token=embed-tok&lang=it&scz=1"
+      ) as unknown as URL
+      const playlists = await fetchVixcloudPlaylists(source)
+
+      expect(playlists.map((u) => u.toString())).toEqual([
+        "https://vixcloud.cc/playlist/804229?cf=0&token=fresh-token&expires=1803526226&scz=1&lang=it",
+        "https://vixcloud.cc/playlist/804229?cf=1&token=fresh-token&expires=1803526226&scz=1&lang=it",
+      ])
+    } finally {
+      globalThis.URL = NativeURL
+    }
+  })
+
+  it("handles canPlayFHD variants and orders active streams first", async () => {
+    stubFetch(async () =>
+      htmlResponse(`
+        <html><script>
+          window.streams = [
+            {"name":"Backup","active":false,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/42?cf=1"},
+            {"name":"Main","active":true,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/42?cf=0"}
+          ];
+          window.masterPlaylist = {
+            params: { token: 'tok', expires: '9999999999' },
+            url: 'https://vixcloud.cc/playlist/42'
+          };
+          window.canPlayFHD = false
+        </script></html>
+      `)
+    )
+
+    const disabledCases = [
+      "https://vixcloud.cc/embed/42",
+      "https://vixcloud.cc/embed/42?canPlayFHD=0",
+      "https://vixcloud.cc/embed/42?canPlayFHD=false",
+      "https://vixcloud.cc/embed/42?canPlayFHD=FALSE",
+    ]
+    for (const url of disabledCases) {
+      const playlists = await fetchVixcloudPlaylists(new URL(url))
+      expect(playlists[0].toString()).toBe(
+        "https://vixcloud.cc/playlist/42?cf=0&token=tok&expires=9999999999"
+      )
+      expect(playlists[1].toString()).toBe(
+        "https://vixcloud.cc/playlist/42?cf=1&token=tok&expires=9999999999"
+      )
+    }
+
+    const enabledCases = [
+      "https://vixcloud.cc/embed/42?canPlayFHD=1",
+      "https://vixcloud.cc/embed/42?canPlayFHD=",
+    ]
+    for (const url of enabledCases) {
+      const playlists = await fetchVixcloudPlaylists(new URL(url))
+      expect(playlists[0].toString()).toBe(
+        "https://vixcloud.cc/playlist/42?cf=0&token=tok&expires=9999999999&h=1"
+      )
+    }
+  })
 })

@@ -274,4 +274,37 @@ describe("fetchHTMLDocument", () => {
       expect((caught as HTMLFetchError).kind).toBe("timeout")
     }
   })
+
+  it("wraps response.text() rejections in HTMLFetchError", async () => {
+    const cases: Array<{ err: Error; kind: "network" | "timeout" }> = [
+      { err: new TypeError("Stream read failed"), kind: "network" },
+      { err: new Error("The request timed out."), kind: "timeout" },
+    ]
+
+    for (const testCase of cases) {
+      stubFetch(async () => {
+        return {
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers(),
+          text: async () => {
+            throw testCase.err
+          },
+        } as unknown as Response
+      })
+
+      let caught: unknown
+      try {
+        await fetchHTMLDocument("https://example.com/body-read-error")
+      } catch (error) {
+        caught = error
+      }
+
+      expect(caught).toBeInstanceOf(HTMLFetchError)
+      const err = caught as HTMLFetchError
+      expect(err.kind).toBe(testCase.kind)
+      expect(err.cause).toBe(testCase.err)
+    }
+  })
 })

@@ -374,12 +374,30 @@ function normalizeIframeMediaId(id: string): string {
   return queryPart ? `${showId}?${queryPart}` : showId
 }
 
+function getOriginReferer(url: URL): string {
+  const origin =
+    url.origin && url.origin !== "null"
+      ? url.origin
+      : `${url.protocol}//${url.host}`
+  return `${origin.replace(/\/+$/, "")}/`
+}
+
+function resolveIframeURL(raw: string, apiUrl: URL): URL {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
+    return new URL(raw)
+  }
+  if (raw.startsWith("//")) {
+    return new URL(`${apiUrl.protocol}${raw}`)
+  }
+  return new URL(raw, apiUrl)
+}
+
 export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
   const normalizedId = normalizeIframeMediaId(id)
-  const { endpoint, iframeURL } = await withApiUrl(async (apiUrl) => {
+  const { apiUrl, iframeURL } = await withApiUrl(async (apiUrl) => {
     const endpoint = new URL(`it/iframe/${normalizedId}`, apiUrl)
     const html = await fetchHTMLDocument(endpoint, {
-      referer: apiUrl.toString(),
+      referer: getOriginReferer(apiUrl),
     })
 
     const rawIframeURL = html("iframe").attr("src")?.trim()
@@ -393,7 +411,7 @@ export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
 
     let iframeURL: URL
     try {
-      iframeURL = new URL(rawIframeURL, apiUrl)
+      iframeURL = resolveIframeURL(rawIframeURL, apiUrl)
     } catch (error) {
       throw new StreamingCommunityError(
         "VIDEO_SOURCE_INVALID",
@@ -403,13 +421,13 @@ export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
     }
 
     return {
-      endpoint,
+      apiUrl,
       iframeURL,
     }
   })
 
   const playlistURLs = await fetchVixcloudPlaylists(iframeURL, {
-    referer: endpoint.toString(),
+    referer: getOriginReferer(apiUrl),
   })
 
   if (playlistURLs.length === 0) {
@@ -419,8 +437,9 @@ export async function fetchVideoAssets(id: string): Promise<SCVideoAsset[]> {
     )
   }
 
+  const playlistReferer = getOriginReferer(iframeURL)
   return playlistURLs.map((playlistURL) => ({
     url: playlistURL.toString(),
-    referer: iframeURL.toString(),
+    referer: playlistReferer,
   }))
 }

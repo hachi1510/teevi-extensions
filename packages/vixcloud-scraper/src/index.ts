@@ -112,44 +112,42 @@ export async function fetchVixcloudPlaylists(
     masterPlaylistUrl
   )
 
-  const sourceCanPlayFHD = source.searchParams.get("canPlayFHD")
+  const sourceCanPlayFHD = getQueryParam(source, "canPlayFHD")
   const isSourceFHDEnabled =
-    sourceCanPlayFHD !== null &&
+    sourceCanPlayFHD !== undefined &&
     sourceCanPlayFHD !== "0" &&
     sourceCanPlayFHD.toLowerCase() !== "false"
   const enableFHD =
     isSourceFHDEnabled ||
     /window\.canPlayFHD\s*=\s*true\b/.test(masterPlaylistScript)
 
-  const shouldAddB = source.searchParams.get("b") === "1"
-  const scz = source.searchParams.get("scz")
-  const lang = source.searchParams.get("lang")
+  const shouldAddB = getQueryParam(source, "b") === "1"
+  const scz = getQueryParam(source, "scz")
+  const lang = getQueryParam(source, "lang")
+
+  const paramsToApply: Array<[string, string]> = [...extractedParams]
+
+  if (shouldAddB) {
+    paramsToApply.push(["b", "1"])
+  }
+
+  if (enableFHD) {
+    paramsToApply.push(["h", "1"])
+  }
+
+  if (scz) {
+    paramsToApply.push(["scz", scz])
+  }
+
+  if (lang) {
+    paramsToApply.push(["lang", lang])
+  }
 
   const seen = new Set<string>()
   const results: URL[] = []
 
   for (const baseURL of baseURLs) {
-    const playlistURL = new URL(baseURL.toString())
-
-    for (const [key, value] of extractedParams) {
-      playlistURL.searchParams.set(key, value)
-    }
-
-    if (shouldAddB) {
-      playlistURL.searchParams.set("b", "1")
-    }
-
-    if (enableFHD) {
-      playlistURL.searchParams.set("h", "1")
-    }
-
-    if (scz) {
-      playlistURL.searchParams.set("scz", scz)
-    }
-
-    if (lang) {
-      playlistURL.searchParams.set("lang", lang)
-    }
+    const playlistURL = buildPlaylistURL(baseURL, paramsToApply)
 
     const serialized = playlistURL.toString()
     if (!seen.has(serialized)) {
@@ -246,29 +244,144 @@ function extractParams(paramsBlock: string): Array<[string, string]> {
   return entries
 }
 
+function getQueryParam(url: URL, key: string): string | undefined {
+  const value = url.searchParams?.get(key)
+  return typeof value === "string" ? value : undefined
+}
+
+function getOrigin(url: URL): string {
+  const origin =
+    url.origin && url.origin !== "null"
+      ? url.origin
+      : `${url.protocol}//${url.host}`
+  return origin.replace(/\/+$/, "")
+}
+
+function resolveURL(raw: string, base: URL): URL {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
+    return new URL(raw)
+  }
+  if (raw.startsWith("//")) {
+    return new URL(`${base.protocol}${raw}`)
+  }
+  return new URL(raw, base)
+}
+
+function deduplicateParams(
+  params: Array<[string, string]>
+): Array<[string, string]> {
+  const entries: Array<[string, string]> = []
+  const indexByKey = new Map<string, number>()
+
+  for (const [key, value] of params) {
+    const existingIndex = indexByKey.get(key)
+    if (existingIndex !== undefined) {
+      entries[existingIndex] = [key, value]
+    } else {
+      indexByKey.set(key, entries.length)
+      entries.push([key, value])
+    }
+  }
+
+  return entries
+}
+
+function buildPlaylistURL(baseURL: URL, params: Array<[string, string]>): URL {
+  const dedupedParams = deduplicateParams(params)
+  const playlistURL = new URL(baseURL.toString())
+
+  if (typeof playlistURL.searchParams?.set === "function") {
+    for (const [key, value] of dedupedParams) {
+      playlistURL.searchParams.set(key, value)
+    }
+    return playlistURL
+  }
+
+  if (typeof playlistURL.searchParams?.delete === "function") {
+    for (const [key, value] of dedupedParams) {
+      playlistURL.searchParams.delete(key)
+      playlistURL.searchParams.append(key, value)
+    }
+    return playlistURL
+  }
+
+  const hasCollision = dedupedParams.some(
+    ([key]) =>
+      getQueryParam(playlistURL, key) !== undefined ||
+      Boolean(playlistURL.searchParams?.has?.(key))
+  )
+
+  if (!hasCollision && typeof playlistURL.searchParams?.append === "function") {
+    for (const [key, value] of dedupedParams) {
+      playlistURL.searchParams.append(key, value)
+    }
+    return playlistURL
+  }
+
+  const raw = baseURL.toString()
+  const hashIndex = raw.indexOf("#")
+  const beforeHash = hashIndex === -1 ? raw : raw.slice(0, hashIndex)
+  const hashPart = hashIndex === -1 ? "" : raw.slice(hashIndex)
+  const queryIndex = beforeHash.indexOf("?")
+  const basePart = queryIndex === -1 ? beforeHash : beforeHash.slice(0, queryIndex)
+  const existingQuery =
+    queryIndex === -1 ? "" : beforeHash.slice(queryIndex + 1)
+
+  const incomingKeys = new Set(dedupedParams.map(([key]) => key))
+  const retainedPairs: string[] = []
+
+  if (existingQuery) {
+    for (const pair of existingQuery.split("&")) {
+      if (!pair) {
+        continue
+      }
+      const eqIndex = pair.indexOf("=")
+      const rawKey = eqIndex === -1 ? pair : pair.slice(0, eqIndex)
+      let decodedKey = rawKey
+      try {
+        decodedKey = decodeURIComponent(rawKey.replace(/\+/g, " "))
+      } catch {
+        // Keep raw key when percent-decoding fails
+      }
+      if (!incomingKeys.has(decodedKey)) {
+        retainedPairs.push(pair)
+      }
+    }
+  }
+
+  for (const [key, value] of dedupedParams) {
+    retainedPairs.push(
+      `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+    )
+  }
+
+  const queryPart = retainedPairs.length > 0 ? `?${retainedPairs.join("&")}` : ""
+  return new URL(`${basePart}${queryPart}${hashPart}`)
+}
+
 function getPlaylistBaseURLs(
   id: string,
   source: URL,
   streamsScript: string,
   masterPlaylistUrl?: string
 ): URL[] {
-  const streams = extractStreams(streamsScript, source.origin)
+  const streams = extractStreams(streamsScript, source)
   if (streams.length > 0) {
     return streams
   }
 
   if (masterPlaylistUrl) {
     try {
-      return [new URL(masterPlaylistUrl, source.origin)]
+      return [resolveURL(masterPlaylistUrl, source)]
     } catch {
       // Ignore invalid masterPlaylist URL and fall back to source origin
     }
   }
 
-  return [new URL(`/playlist/${id}`, source.origin)]
+  return [new URL(`${getOrigin(source)}/playlist/${id}`)]
 }
 
-function extractStreams(script: string, origin: string): URL[] {
+function extractStreams(script: string, base: URL): URL[] {
   const match = script.match(/window\.streams\s*=\s*\[/)
   if (match?.index === undefined) {
     return []
@@ -311,7 +424,7 @@ function extractStreams(script: string, origin: string): URL[] {
         continue
       }
       try {
-        const url = new URL(stream.url, origin)
+        const url = resolveURL(stream.url, base)
         const serialized = url.toString()
         if (!seen.has(serialized)) {
           seen.add(serialized)

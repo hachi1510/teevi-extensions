@@ -502,4 +502,64 @@ describe("extension end-to-end user-facing errors", () => {
       "[video][VIDEO_ACCESS_BLOCKED]",
     )
   })
+
+  it("aligns Referer headers with browser requests when fetching video assets", async () => {
+    resetApiUrlCache()
+    consoleErrorSpy.mockClear()
+    const recordedRequests: Array<{ url: string; referer?: string }> = []
+
+    stubFetch(async (input, init) => {
+      const url = input.toString()
+      const headers = init?.headers as Record<string, string> | undefined
+      const referer = headers?.Referer ?? headers?.referer
+      recordedRequests.push({ url, referer })
+
+      if (url === TELEGRAPH_API_URL) {
+        return createTelegraphSuccess()
+      }
+      if (url.startsWith(`${SC_ORIGIN}/it/iframe/`)) {
+        return htmlResponse(
+          '<iframe src="https://vixcloud.cc/embed/804229?token=embed-tok&lang=it&scz=1"></iframe>',
+        )
+      }
+      if (url.startsWith("https://vixcloud.cc/embed/804229")) {
+        return htmlResponse(`
+          <script>
+            window.streams = [
+              {"name":"Server1","active":false,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=1"},
+              {"name":"Server2","active":true,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=0"}
+            ];
+            window.masterPlaylist = {
+              params: { token: 'playlist-tok', expires: '1803526226', asn: '' },
+              url: 'https://vixcloud.cc/playlist/804229'
+            };
+            window.canPlayFHD = false
+          </script>
+        `)
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    const assets = await extension.fetchVideoAssets("10426?episode_id=376318")
+
+    expect(assets).toEqual([
+      {
+        url: "https://vixcloud.cc/playlist/804229?cf=0&token=playlist-tok&expires=1803526226&scz=1&lang=it",
+        headers: { Referer: "https://vixcloud.cc/" },
+      },
+      {
+        url: "https://vixcloud.cc/playlist/804229?cf=1&token=playlist-tok&expires=1803526226&scz=1&lang=it",
+        headers: { Referer: "https://vixcloud.cc/" },
+      },
+    ])
+
+    const scIframeReq = recordedRequests.find((r) =>
+      r.url.startsWith(`${SC_ORIGIN}/it/iframe/10426?episode_id=376318`),
+    )
+    const vixEmbedReq = recordedRequests.find((r) =>
+      r.url.startsWith("https://vixcloud.cc/embed/804229"),
+    )
+    expect(scIframeReq?.referer).toBe(`${SC_ORIGIN}/`)
+    expect(vixEmbedReq?.referer).toBe(`${SC_ORIGIN}/`)
+  })
 })
