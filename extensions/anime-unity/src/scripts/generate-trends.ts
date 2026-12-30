@@ -1,12 +1,14 @@
 import type {TeeviShow} from "@teeviapp/core"
-import {mkdir} from "fs/promises"
+import {mkdir} from "node:fs/promises"
 import {dirname} from "node:path"
 
 const trendingShows: TeeviShow[] = [
     {
         title: "Il castello errante di Howl",
         kind: "movie",
-        id: "336-il-castello-errante-di-howl-ita",
+        id: "5657-il-castello-errante-di-howl",
+        language: "ja",
+        languages: ["ja", "it"],
         posterURL:
             "https://image.tmdb.org/t/p/original/fXKg3wkHfWoZEiJUZYxcrdPNWKi.jpg",
         backdropURL:
@@ -22,6 +24,8 @@ const trendingShows: TeeviShow[] = [
         title: "Nana",
         kind: "series",
         id: "4821-nana",
+        language: "ja",
+        languages: ["ja", "it"],
         posterURL:
             "https://image.tmdb.org/t/p/original/eWqk7Hih3t2t1ZhiDbHFMZVJCrF.jpg",
         backdropURL:
@@ -38,6 +42,8 @@ const trendingShows: TeeviShow[] = [
         title: "Jujutsu Kaisen",
         kind: "series",
         id: "2791-jujutsu-kaisen",
+        language: "ja",
+        languages: ["ja", "it"],
         posterURL:
             "https://image.tmdb.org/t/p/original/g1p1Vx6FgUEY6fDRnOCncQ9V21o.jpg",
         backdropURL:
@@ -51,20 +57,24 @@ const trendingShows: TeeviShow[] = [
     },
 ]
 
-async function generateTrends() {
-    async function write(data: any, path: string) {
+async function generateTrends(): Promise<void> {
+    async function write(data: unknown, path: string): Promise<void> {
         await mkdir(dirname(path), {recursive: true})
         await Bun.write(path, JSON.stringify(data, null, 2))
     }
 
-    const trending: TeeviShow[] = trendingShows.map((show) => {
-        show.logoURL = show.logoURL?.replace("original", "w500")
-        show.posterURL = show.posterURL?.replace("original", "w780")
-        show.backdropURL = show.backdropURL?.replace("original", "w1280")
-        return show
-    })
+    const trending: TeeviShow[] = trendingShows.map((show) => ({
+        ...show,
+        logoURL: show.logoURL?.replace("original", "w500"),
+        posterURL: show.posterURL?.replace("original", "w780"),
+        backdropURL: show.backdropURL?.replace("original", "w1280"),
+    }))
 
     await write(trending, "assets/au_feed_cache_trending_shows.json")
+    console.log(`Wrote ${trending.length} trending shows`)
 }
 
-generateTrends()
+generateTrends().catch((error) => {
+    console.error("Failed to generate trends:", error)
+    process.exit(1)
+})

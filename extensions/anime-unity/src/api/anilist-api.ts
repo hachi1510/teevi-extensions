@@ -1,4 +1,7 @@
-const API_URL = new URL(import.meta.env.VITE_ANILIST_API_URL)
+const API_URL = new URL(
+    (typeof import.meta !== "undefined" && import.meta.env?.VITE_ANILIST_API_URL) ||
+    "https://graphql.anilist.co/"
+)
 
 export type AnilistShow = {
     title: {
@@ -104,17 +107,29 @@ export async function fetchAnilistShowEpisodes(
         }
     }
 
-    const episodes: AnilistShowEpisode[] = data.data.Media.streamingEpisodes.map(
+    const streamingEpisodes = data?.data?.Media?.streamingEpisodes
+    if (!Array.isArray(streamingEpisodes)) {
+        return []
+    }
+
+    const episodes: AnilistShowEpisode[] = streamingEpisodes.flatMap(
         (ep) => {
-            const match = ep.title.match(/Episode\s+(\d+)\s*-\s*(.+)/i)
+            if (!ep || typeof ep.title !== "string") {
+                return []
+            }
+            const match = ep.title.match(/Episode\s+(\d+)(?:\s*-\s*(.+))?/i)
             if (!match) {
-                throw new Error(`Invalid episode title format: ${ep.title}`)
+                return []
             }
-            return {
-                number: Number(match[1]),
-                title: match[2].trim(),
+            const number = Number(match[1])
+            if (!Number.isFinite(number)) {
+                return []
+            }
+            return [{
+                number,
+                title: match[2]?.trim() || `Episode ${number}`,
                 thumbnail: ep.thumbnail,
-            }
+            }]
         }
     )
     return episodes

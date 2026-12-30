@@ -5,129 +5,48 @@ import type {
     TeeviShow,
     TeeviShowEntry,
     TeeviShowEpisode,
-    TeeviShowSeason,
-    TeeviShowStatus,
     TeeviVideoAsset,
     TeeviVideoExtension,
 } from "@teeviapp/core"
-import {fetchVixcloudPlaylist} from "@hachi/vixcloud-scraper"
-import {
-    type AUShow,
-    type AUShowStatus,
-    fetchAUShow,
-    fetchAUShowEpisodes,
-    fetchAUShowsByQuery,
-    fetchAUShowVideo,
-} from "./api/au-api"
-import {fetchJikanShow, fetchJikanShowEpisodes} from "./api/jikan-api"
-import {fetchAnilistShow, fetchAnilistShowEpisodes} from "./api/anilist-api"
 import collections from "../assets/au_feed_cache_collections.json"
 import trendingShows from "../assets/au_feed_cache_trending_shows.json"
+import {fetchAnilistShow, fetchAnilistShowEpisodes} from "./api/anilist-api"
+import {getApiUrl, rewriteImageUrl} from "./api/api-url"
+import {
+    fetchAUShowEpisodes,
+    fetchAUShowPage,
+    fetchAUShowsByQuery,
+    fetchAUVideoAssets,
+    formatAUShowId,
+    getPrimaryVariantLanguage,
+    orderEpisodeVideos,
+    parseAUShowId,
+} from "./api/au-api"
+import {fetchJikanShow, fetchJikanShowEpisodes} from "./api/jikan-api"
 import {fetchKitsuShow} from "./api/kitsu-api"
-
-// Constants
-const EPISODES_PER_SEASON = 100
-
-/**
- * Maps AnimeUnity status to Teevi status
- */
-function mapStatus(auStatus?: AUShowStatus): TeeviShowStatus | undefined {
-    if (!auStatus) return undefined
-
-    const status = auStatus.toLowerCase()
-    switch (status) {
-        case "in corso":
-            return "airing"
-        case "terminato":
-            return "ended"
-        case "in uscita":
-            return "upcoming"
-        case "droppato":
-            return "canceled"
-        default:
-            return undefined
-    }
-}
-
-/**
- * Maps AUShow to TeeviShowEntry
- */
-function mapShowToEntry(auShow: AUShow): TeeviShowEntry {
-    return {
-        kind: auShow.type == "Movie" ? "movie" : "series",
-        id: `${auShow.id}-${auShow.slug}`,
-        title: sanitizeTitle(auShow.title_eng),
-        posterURL: auShow.imageurl,
-        year: Number(auShow.date),
-        language: parseShowLanguage(auShow.title_eng),
-    }
-}
-
-/**
- * Creates a date string in yyyy-mm-dd format from year and season
- */
-function createDateFromSeason(year: number, season?: string): string {
-    const seasonToMonth: Record<string, number> = {
-        Inverno: 0, // January
-        Primavera: 3, // April
-        Estate: 6, // July
-        Autunno: 9, // October
-    }
-
-    const month = season ? seasonToMonth[season] ?? 0 : 0
-    const date = new Date(year, month, 1)
-    return date.toISOString().split("T")[0]
-}
-
-/**
- * Helper function to parse show rating from different data types
- */
-function parseShowRating(score: string | number | undefined): number {
-    if (typeof score === "undefined") return 0
-
-    const parsedScore = typeof score === "string" ? parseFloat(score) : score
-
-    return isNaN(parsedScore) ? 0 : parsedScore
-}
-
-/**
- * Parses language information from show title
- * Checks if title contains "(ITA)" to determine if it's in Italian
- * Returns ISO 639-1 two-character language code
- */
-function parseShowLanguage(title: string): string {
-    return title.toUpperCase().includes("(ITA)") ? "it" : "ja"
-}
-
-function sanitizeTitle(title: string): string {
-    // Remove "(ITA)" or similar tags from the title
-    return title.replace(/\s*\(ITA\)\s*/gi, "").trim()
-}
-
-/**
- * Creates seasons array based on episode count
- */
-function createSeasons(episodesCount: number = 0): TeeviShowSeason[] {
-    const numberOfGroups = Math.ceil(episodesCount / EPISODES_PER_SEASON)
-
-    return Array.from({length: numberOfGroups}, (_, idx) => {
-        const start = idx * EPISODES_PER_SEASON + 1
-        const rawEnd = (idx + 1) * EPISODES_PER_SEASON
-        const end = Math.min(rawEnd, episodesCount)
-
-        return {
-            number: idx,
-            name: `${start}-${end}`,
-        }
-    })
-}
+import {withUserFacingError} from "./errors"
+import {
+    createReleaseDate,
+    createSeasons,
+    EPISODES_PER_SEASON,
+    extractAnimeLanguages,
+    mapAnimeToShowEntry,
+    mapAULanguagesToIso,
+    mapAUStatus,
+    mapAUVideoAssetToTeeviVideoAsset,
+    parseEpisodeNumber,
+    parseShowRating,
+    resolveShowKind,
+    resolveUnifiedEpisodesCount,
+    sanitizeTitle,
+} from "./mappers"
 
 /**
  * Helper function to fetch combined episode info (titles, filler flag and thumbnails)
  */
 async function fetchEpisodeMetadata(options: {
-    malId?: number
-    anilistId?: number
+    malId?: number | null
+    anilistId?: number | null
     season: number
 }): Promise<{
     titles: Record<number, string>
@@ -140,213 +59,271 @@ async function fetchEpisodeMetadata(options: {
     const thumbnails: Record<number, string> = {}
     const fillers: Record<number, boolean> = {}
 
-    // Fetch episode titles and filler information from MyAnimeList if ID is available
-    if (malId) {
-        try {
-            const malEpisodes = await fetchJikanShowEpisodes(
-                malId,
-                season ? season + 1 : 1
-            )
-            malEpisodes.forEach((ep) => {
-                titles[ep.mal_id] = ep.title || `Episode ${ep.mal_id}`
-                // Add filler information if available
-                if (ep.filler !== undefined) {
-                    fillers[ep.mal_id] = ep.filler
-                }
-            })
-        } catch (error) {
-            console.error(`Failed to fetch episode data from Jikan: ${error}`)
+    const [jikanResult, anilistResult] = await Promise.allSettled([
+        malId
+            ? fetchJikanShowEpisodes(malId, season ? season + 1 : 1)
+            : Promise.resolve([]),
+        anilistId ? fetchAnilistShowEpisodes(anilistId) : Promise.resolve([]),
+    ])
+
+    if (jikanResult.status === "fulfilled") {
+        for (const ep of jikanResult.value) {
+            titles[ep.mal_id] = ep.title || `Episode ${ep.mal_id}`
+            if (ep.filler !== undefined) {
+                fillers[ep.mal_id] = ep.filler
+            }
         }
+    } else if (malId) {
+        console.warn(
+            `Failed to fetch episode data from Jikan: ${jikanResult.reason}`
+        )
     }
 
-    // Fetch episode thumbnails from AniList if ID is available
-    if (anilistId) {
-        try {
-            const aniEpisodes = await fetchAnilistShowEpisodes(anilistId)
-            aniEpisodes.forEach((ep) => {
-                if (ep.number && ep.thumbnail) {
-                    thumbnails[ep.number] = ep.thumbnail
-                }
-            })
-        } catch (error) {
-            console.error(`Failed to fetch episode thumbnails from Anilist: ${error}`)
+    if (anilistResult.status === "fulfilled") {
+        for (const ep of anilistResult.value) {
+            if (ep.number && ep.thumbnail) {
+                thumbnails[ep.number] = ep.thumbnail
+            }
         }
+    } else if (anilistId) {
+        console.warn(
+            `Failed to fetch episode thumbnails from AniList: ${anilistResult.reason}`
+        )
     }
 
     return {titles, thumbnails, fillers}
 }
 
 async function fetchShowsByQuery(query: string): Promise<TeeviShowEntry[]> {
-    const shows = await fetchAUShowsByQuery(query)
-    return shows.map((show) => mapShowToEntry(show))
+    return withUserFacingError("search", async () => {
+        const shows = await fetchAUShowsByQuery(query)
+        return shows.map((show) => mapAnimeToShowEntry(show))
+    })
 }
 
 async function fetchShow(id: string): Promise<TeeviShow> {
-    const show = await fetchAUShow(id)
-    const isSeries = show.type !== "Movie"
+    return withUserFacingError("show", async () => {
+        const parsedId = parseAUShowId(id)
+        const page = await fetchAUShowPage(parsedId.baseId)
+        const anime = page.anime
 
-    // Initialize with basic data
-    let posterURL = show.imageurl
-    let cleanPosterURL: string | undefined
-    let backdropURL = show.imageurl_cover
-    let overview = show.plot || ""
-    let rating = parseShowRating(show.score)
+        const languages = extractAnimeLanguages(anime)
+        const episodesCount = resolveUnifiedEpisodesCount(
+            anime,
+            page.loadedEpisodes?.total
+        )
+        const kind = resolveShowKind(anime, episodesCount)
+        const isSeries = kind === "series"
 
-    // Enhance data with MyAnimeList information if available
-    if (show.mal_id) {
-        try {
-            const malShow = await fetchJikanShow(show.mal_id)
-            posterURL = malShow.images?.jpg?.large_image_url || posterURL
+        let posterURL = rewriteImageUrl(anime.images?.poster ?? undefined)
+        let cleanPosterURL: string | undefined
+        let backdropURL = rewriteImageUrl(
+            anime.images?.banner ?? anime.images?.cover ?? undefined
+        )
+        const logoURL = rewriteImageUrl(anime.images?.logo ?? undefined)
+        const overview = anime.plot || ""
+        let rating = parseShowRating(anime.score)
+
+        const [jikanResult, anilistResult, kitsuResult] =
+            await Promise.allSettled([
+                anime.mal_id ? fetchJikanShow(anime.mal_id) : Promise.resolve(null),
+                anime.anilist_id
+                    ? fetchAnilistShow(anime.anilist_id)
+                    : Promise.resolve(null),
+                anime.mal_id
+                    ? fetchKitsuShow({mal: anime.mal_id})
+                    : Promise.resolve(null),
+            ])
+
+        if (jikanResult.status === "fulfilled" && jikanResult.value) {
+            const malShow = jikanResult.value
+            posterURL = posterURL || malShow.images?.jpg?.large_image_url
             rating = malShow.score || rating
-        } catch (error) {
-            console.error(`Failed to fetch data from Jikan: ${error}`)
+        } else if (jikanResult.status === "rejected" && anime.mal_id) {
+            console.warn(
+                `Failed to fetch data from Jikan: ${jikanResult.reason}`
+            )
         }
-    }
 
-    // Enhance data with AniList information if available
-    if (show.anilist_id) {
-        try {
-            const aniShow = await fetchAnilistShow(show.anilist_id)
-            backdropURL = aniShow.bannerImage || backdropURL
+        if (anilistResult.status === "fulfilled" && anilistResult.value) {
+            const aniShow = anilistResult.value
+            backdropURL = backdropURL || aniShow.bannerImage
             cleanPosterURL = aniShow.coverImage?.extraLarge
-        } catch (error) {
-            console.error(`Failed to fetch data from Anilist: ${error}`)
+        } else if (anilistResult.status === "rejected" && anime.anilist_id) {
+            console.warn(
+                `Failed to fetch data from AniList: ${anilistResult.reason}`
+            )
         }
-    }
 
-    // Enhance data with Kitsu information if available
-    if (show.mal_id) {
-        try {
-            const kitsuShow = await fetchKitsuShow({mal: show.mal_id})
-            backdropURL = kitsuShow.coverImage?.original || backdropURL
-        } catch (error) {
-            console.error(`Failed to fetch data from Kitsu: ${error}`)
+        if (kitsuResult.status === "fulfilled" && kitsuResult.value) {
+            const kitsuShow = kitsuResult.value
+            backdropURL = backdropURL || kitsuShow.coverImage?.original
+        } else if (kitsuResult.status === "rejected" && anime.mal_id) {
+            console.warn(
+                `Failed to fetch data from Kitsu: ${kitsuResult.reason}`
+            )
         }
-    }
 
-    // Divide episodes into seasons
-    const seasons = isSeries ? createSeasons(show.episodes_count) : undefined
+        const duration = !isSeries && page.video?.runtime
+            ? page.video.runtime
+            : (anime.episode_runtime || 0) * 60
 
-    return {
-        id,
-        kind: isSeries ? "series" : "movie",
-        title: sanitizeTitle(show.title_eng),
-        overview: overview,
-        genres: show.genres?.map((g) => g.name) || [],
-        duration: (show.episodes_length || 0) * 60,
-        releaseDate: createDateFromSeason(Number(show.date), show.season),
-        seasons: seasons,
-        posterURL: posterURL && posterURL.trim() ? posterURL : undefined,
-        cleanPosterURL: cleanPosterURL,
-        backdropURL: backdropURL && backdropURL.trim() ? backdropURL : undefined,
-        rating: rating,
-        status: mapStatus(show.status),
-        relatedShows: show.suggested?.map((show) =>
-            mapShowToEntry(show)
-        ),
-        franchiseShows: show.related?.map((show) =>
-            mapShowToEntry(show)
-        ),
-        language: parseShowLanguage(show.title_eng),
-    }
+        const seasons = isSeries ? createSeasons(episodesCount) : undefined
+
+        return {
+            id,
+            kind,
+            title: sanitizeTitle(anime.title),
+            overview,
+            genres: anime.genres?.map((g) => g.name) || [],
+            duration,
+            releaseDate: createReleaseDate(anime.year, anime.season),
+            seasons,
+            posterURL: posterURL && posterURL.trim() ? posterURL : undefined,
+            cleanPosterURL,
+            backdropURL:
+                backdropURL && backdropURL.trim() ? backdropURL : undefined,
+            logoURL: logoURL && logoURL.trim() ? logoURL : undefined,
+            rating,
+            status: mapAUStatus(
+                anime.default_status ?? anime.variants?.[0]?.status
+            ),
+            relatedShows: page.recommendedAnimes?.map((show) =>
+                mapAnimeToShowEntry(show)
+            ),
+            franchiseShows: page.relatedAnimes?.map((show) =>
+                mapAnimeToShowEntry(show)
+            ),
+            language: languages[0] ?? "ja",
+            ...(languages.length > 0 ? {languages} : {}),
+        }
+    })
 }
 
 async function fetchEpisodes(
     id: string,
     season: number
 ): Promise<TeeviShowEpisode[]> {
-    const numericId = Number(id.split("-")[0])
-    if (isNaN(numericId)) {
-        throw new Error("Invalid show ID format")
-    }
+    return withUserFacingError("episodes", async () => {
+        const parsedId = parseAUShowId(id)
+        const page = await fetchAUShowPage(parsedId.baseId)
+        const primaryLanguage = getPrimaryVariantLanguage(page.anime)
 
-    const show = await fetchAUShow(id)
+        const start = season * EPISODES_PER_SEASON + 1
+        const loaded = page.loadedEpisodes
+        const canReuseLoaded =
+            season === 0 &&
+            loaded &&
+            Array.isArray(loaded.episodes) &&
+            (loaded.offset === undefined || loaded.offset === 1) &&
+            (loaded.start === undefined || loaded.start === 1)
 
-    const seasonEpisodes = await fetchAUShowEpisodes({
-        show_id: numericId,
-        start: season * EPISODES_PER_SEASON + 1,
-        limit: EPISODES_PER_SEASON,
-    })
+        const rawEpisodes = canReuseLoaded
+            ? loaded.episodes
+            : await fetchAUShowEpisodes({
+                  showId: page.anime.id,
+                  start,
+              })
 
-    if (seasonEpisodes.length === 0) {
-        return []
-    }
-
-    // Fetch additional episode metadata
-    const {titles, thumbnails, fillers} = await fetchEpisodeMetadata({
-        malId: show.mal_id,
-        anilistId: show.anilist_id,
-        season: season,
-    })
-
-    return seasonEpisodes.map((episode) => {
-        // Parse episode number - handle both single numbers and ranges (e.g. "135-136")
-        const number = episode.number.includes("-")
-            ? Number(episode.number.split("-")[0]) // Take first number from range
-            : Number(episode.number)
-        return {
-            id: `${id}/${episode.id}`,
-            number: number,
-            title: titles[number],
-            thumbnailURL: thumbnails[number],
-            isFiller: fillers[number] || false,
+        const seasonEpisodes = rawEpisodes.slice(0, EPISODES_PER_SEASON)
+        if (seasonEpisodes.length === 0) {
+            return []
         }
+
+        const {titles, thumbnails, fillers} = await fetchEpisodeMetadata({
+            malId: page.anime.mal_id,
+            anilistId: page.anime.anilist_id,
+            season,
+        })
+
+        const canonicalBaseId = formatAUShowId(page.anime)
+
+        return seasonEpisodes.flatMap((episode) => {
+            const orderedVideos = orderEpisodeVideos(
+                episode.videos,
+                primaryLanguage
+            )
+            if (orderedVideos.length === 0) {
+                return []
+            }
+
+            const number = parseEpisodeNumber(
+                episode.number,
+                episode.seq_number_start
+            )
+            if (number === undefined) {
+                return []
+            }
+
+            const primaryVideo = orderedVideos[0]
+            const episodeLanguages = mapAULanguagesToIso(
+                orderedVideos.map((v) => v.language),
+                primaryLanguage
+            )
+
+            return [{
+                id: `${canonicalBaseId}/${primaryVideo.id}`,
+                number,
+                title: titles[number],
+                thumbnailURL: thumbnails[number],
+                duration: primaryVideo.runtime || undefined,
+                isFiller: Boolean(episode.is_filler || fillers[number]),
+                ...(episodeLanguages.length > 0
+                    ? {languages: episodeLanguages}
+                    : {}),
+            }]
+        })
     })
 }
 
 async function fetchVideoAssets(id: string): Promise<TeeviVideoAsset[]> {
-    // Extract media ID from the composite ID
-    const mediaId = await extractMediaId(id)
+    return withUserFacingError("video", async () => {
+        const videoAssets = await fetchAUVideoAssets(id)
+        const userAgent = globalThis.Teevi?.userAgent
 
-    if (!mediaId) {
-        throw new Error("AU Media ID not found")
-    }
-
-    const videoURL = await fetchAUShowVideo(mediaId)
-    const asset = await fetchVixcloudPlaylist(new URL(videoURL))
-    const headers: Record<string, string> = {
-        Referer: videoURL,
-    }
-
-    if (globalThis.Teevi?.userAgent) {
-        headers["User-Agent"] = globalThis.Teevi.userAgent
-    }
-
-    return [{url: asset.toString(), headers}]
-}
-
-/**
- * Helper function to extract media ID from composite ID
- */
-async function extractMediaId(id: string): Promise<number | undefined> {
-    const parts = id.split("/")
-
-    // Episode ID format: "showId-slug/episodeId"
-    if (parts.length > 1) {
-        return Number(parts[1])
-    }
-
-    // Movie ID format: "showId-slug"
-    const showId = Number(parts[0].split("-")[0])
-    const episodes = await fetchAUShowEpisodes({
-        show_id: showId,
-        start: 1,
-        limit: 1,
+        return videoAssets.map((videoAsset) =>
+            mapAUVideoAssetToTeeviVideoAsset(videoAsset, userAgent)
+        )
     })
-
-    if (episodes.length > 0) {
-        return Number(episodes[0].id)
-    }
-
-    return undefined
 }
 
 async function fetchFeedCollections(): Promise<TeeviFeedCollection[]> {
-    return collections as TeeviFeedCollection[]
+    const rawCollections = collections as TeeviFeedCollection[]
+    const apiUrl = getApiUrl()
+
+    return rawCollections.map((collection) => ({
+        ...collection,
+        ...(collection.imageURL
+            ? {imageURL: rewriteImageUrl(collection.imageURL, apiUrl)}
+            : {}),
+        shows: collection.shows.map((show) => ({
+            ...show,
+            ...(show.posterURL
+                ? {posterURL: rewriteImageUrl(show.posterURL, apiUrl)}
+                : {}),
+        })),
+    }))
 }
 
 async function fetchTrendingShows(): Promise<TeeviShow[]> {
-    return trendingShows as TeeviShow[]
+    const rawTrending = trendingShows as TeeviShow[]
+    const apiUrl = getApiUrl()
+
+    return rawTrending.map((show) => ({
+        ...show,
+        ...(show.posterURL
+            ? {posterURL: rewriteImageUrl(show.posterURL, apiUrl)}
+            : {}),
+        ...(show.cleanPosterURL
+            ? {cleanPosterURL: rewriteImageUrl(show.cleanPosterURL, apiUrl)}
+            : {}),
+        ...(show.backdropURL
+            ? {backdropURL: rewriteImageUrl(show.backdropURL, apiUrl)}
+            : {}),
+        ...(show.logoURL
+            ? {logoURL: rewriteImageUrl(show.logoURL, apiUrl)}
+            : {}),
+    }))
 }
 
 export default {
