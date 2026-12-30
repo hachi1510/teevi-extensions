@@ -11,7 +11,7 @@
     },
     "extensions/anime-unity": {
       "name": "yakan.animeunity",
-      "version": "0.10.1",
+      "version": "0.10.2",
       "dependencies": {
         "@hachi/html-scraper": "workspace:*",
         "@hachi/vixcloud-scraper": "workspace:*",
@@ -24,7 +24,7 @@
     },
     "extensions/streaming-community": {
       "name": "yakan.streamingcommunity",
-      "version": "0.10.25",
+      "version": "0.12.1",
       "dependencies": {
         "@hachi/html-scraper": "workspace:*",
         "@hachi/vixcloud-scraper": "workspace:*",
@@ -51,8 +51,8 @@
     },
   },
   "catalog": {
-    "@teeviapp/core": "^0.10.0",
-    "@teeviapp/vite": "^0.10.0",
+    "@teeviapp/core": "^0.12.0",
+    "@teeviapp/vite": "^0.12.0",
     "cheerio": "^1.1.2",
     "vite": "^6.3.6",
   },
@@ -157,9 +157,9 @@
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.53.3", "", { "os": "win32", "cpu": "x64" }, "sha512-UhTd8u31dXadv0MopwGgNOBpUVROFKWVQgAg5N1ESyCz8AuBcMqm4AuTjrwgQKGDfoFuz02EuMRHQIw/frmYKQ=="],
 
-    "@teeviapp/core": ["@teeviapp/core@0.10.0", "", {}, "sha512-0gRMuJzoknN0TOc71a09v5d/sI1iJYCxUVpIz1gjY+q9RgJsR4bg6YIFIj5Q+OkvEsyQTfzY+TBTCQSfcaikCQ=="],
+    "@teeviapp/core": ["@teeviapp/core@0.12.0", "", {}, "sha512-dls0Jg1rFxLfPTNTxiTVpG9/AOGn/XhV1D9ZIIZcsutmITFQLCsvyoMJ0bKVD0klgsgCk3K7Oe02FfNBowSA3g=="],
 
-    "@teeviapp/vite": ["@teeviapp/vite@0.10.0", "", { "peerDependencies": { "vite": "^6.0.0" } }, "sha512-RGCz/fu386bl7c7U09nY3SlA6BoMUsM36bcssB6UnI86/Kdo7N6rQa77ua2svPgVLbEt66xFeS3LSGqEuI1hPw=="],
+    "@teeviapp/vite": ["@teeviapp/vite@0.12.0", "", { "dependencies": { "picocolors": "^1.1.1" }, "peerDependencies": { "vite": "^6.0.0" } }, "sha512-DdwwpRQc5arByqop6Fi427ShNL/oIkBazHmCmkEIqBOQOcpDHgMJHmoaVvMVcxf+7YhdS/0mJUwvlMd53nhIxA=="],
 
     "@types/bun": ["@types/bun@1.3.2", "", { "dependencies": { "bun-types": "1.3.2" } }, "sha512-t15P7k5UIgHKkxwnMNkJbWlh/617rkDGEdSsDbu+qNHTaz9SKf7aC8fiIlUdD5RPpH6GEkP0cK7WlvmrEBRtWg=="],
 

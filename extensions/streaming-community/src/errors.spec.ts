@@ -60,6 +60,9 @@ function setTeeviLanguage(language?: string) {
   ;(globalThis as { Teevi?: TeeviRuntime }).Teevi = {
     language,
     getInputValueById: () => undefined,
+    getSession: async () => null,
+    setSession: async () => {},
+    clearSession: async () => {},
   }
 }
 
