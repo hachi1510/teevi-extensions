@@ -53,7 +53,7 @@ function makeTelegraphApiPayload(url: string) {
           ],
         },
       ],
-      description: `${url}\n\nSe il sito non funziona bisogna cambiare dns!`,
+      description: `${url}\n\nExample description`,
     },
   }
 }
@@ -71,27 +71,27 @@ describe("normalizeCandidateUrl", () => {
   it("accepts matching StreamingCommunity domains and normalizes to origin/", () => {
     expect(
       normalizeCandidateUrl(
-        "https://streamingcommunityz.phd/it/archive?page=2",
+        "https://streamingcommunity.example/path?page=2",
       )?.toString(),
-    ).toBe("https://streamingcommunityz.phd/")
+    ).toBe("https://streamingcommunity.example/")
     expect(
-      normalizeCandidateUrl("https://www.streamingcommunityz.how/it")?.toString(),
-    ).toBe("https://www.streamingcommunityz.how/")
+      normalizeCandidateUrl("https://www.streamingcommunity.example/path")?.toString(),
+    ).toBe("https://www.streamingcommunity.example/")
     expect(
-      normalizeCandidateUrl("https://streamingcommunity-it.org/")?.toString(),
-    ).toBe("https://streamingcommunity-it.org/")
+      normalizeCandidateUrl("https://streamingcommunity-sample.test/")?.toString(),
+    ).toBe("https://streamingcommunity-sample.test/")
   })
 
   it("rejects non-https URLs", () => {
     expect(
-      normalizeCandidateUrl("http://streamingcommunityz.phd/"),
+      normalizeCandidateUrl("http://streamingcommunity.example/"),
     ).toBeUndefined()
   })
 
   it("rejects non-matching hosts", () => {
     expect(normalizeCandidateUrl("https://example.com/")).toBeUndefined()
     expect(
-      normalizeCandidateUrl("https://t.me/streamingcommunity"),
+      normalizeCandidateUrl("https://t.me/example-channel"),
     ).toBeUndefined()
     expect(normalizeCandidateUrl("https://telegra.ph/Link")).toBeUndefined()
     expect(normalizeCandidateUrl("https://1.1.1.1/")).toBeUndefined()
@@ -100,10 +100,10 @@ describe("normalizeCandidateUrl", () => {
       normalizeCandidateUrl("https://www.cloudflare.com/"),
     ).toBeUndefined()
     expect(
-      normalizeCandidateUrl("https://cdn.streamingcommunityz.phd/images/a.webp"),
+      normalizeCandidateUrl("https://cdn.streamingcommunity.example/images/a.webp"),
     ).toBeUndefined()
     expect(
-      normalizeCandidateUrl("https://streamingcommunity.evil.com/"),
+      normalizeCandidateUrl("https://streamingcommunity.evil.example/"),
     ).toBeUndefined()
   })
 })
@@ -126,14 +126,14 @@ describe("extractApiUrlFromTelegraphContent", () => {
           },
           {
             tag: "a",
-            attrs: { href: "https://streamingcommunityz.phd/it?foo=1" },
+            attrs: { href: "https://streamingcommunity.example/it?foo=1" },
             children: ["Sito"],
           },
         ],
       },
     ])
 
-    expect(result?.toString()).toBe("https://streamingcommunityz.phd/")
+    expect(result?.toString()).toBe("https://streamingcommunity.example/")
   })
 
   it("returns undefined when only non-matching links are present", () => {
@@ -149,13 +149,13 @@ describe("extractApiUrlFromTelegraphContent", () => {
             },
             {
               tag: "a",
-              attrs: { href: "https://t.me/streamingcommunity" },
+              attrs: { href: "https://t.me/example-channel" },
               children: ["Telegram"],
             },
           ],
         },
       ],
-      "https://streamingcommunity.evil.com/",
+      "https://streamingcommunity.evil.example/",
     )
 
     expect(result).toBeUndefined()
@@ -164,10 +164,10 @@ describe("extractApiUrlFromTelegraphContent", () => {
   it("falls back to description when content is missing", () => {
     const result = extractApiUrlFromTelegraphContent(
       undefined,
-      "Nuovo link: https://streamingcommunityz.new/it/home (usa DNS 1.1.1.1)",
+      "Nuovo link: https://streamingcommunity-alt.test/home (usa DNS 1.1.1.1)",
     )
 
-    expect(result?.toString()).toBe("https://streamingcommunityz.new/")
+    expect(result?.toString()).toBe("https://streamingcommunity-alt.test/")
   })
 })
 
@@ -178,13 +178,13 @@ describe("extractApiUrlFromHtml", () => {
         <body>
           <article>
             <p><a href="https://t.me/canale">Canale</a></p>
-            <p><a href="https://streamingcommunityz.phd/it">https://streamingcommunityz.phd/</a></p>
+            <p><a href="https://streamingcommunity.example/path">https://streamingcommunity.example/</a></p>
           </article>
         </body>
       </html>
     `
     expect(extractApiUrlFromHtml(html)?.toString()).toBe(
-      "https://streamingcommunityz.phd/",
+      "https://streamingcommunity.example/",
     )
   })
 
@@ -214,26 +214,26 @@ describe("resolveApiURL", () => {
       callCount++
       expect(input.toString()).toBe(TELEGRAPH_API_URL)
       return createJsonResponse(
-        makeTelegraphApiPayload("https://streamingcommunityz.phd/"),
+        makeTelegraphApiPayload("https://streamingcommunity.example/"),
       )
     })
 
     const first = await resolveApiURL()
-    expect(first.toString()).toBe("https://streamingcommunityz.phd/")
+    expect(first.toString()).toBe("https://streamingcommunity.example/")
     expect(getCurrentApiURL()?.toString()).toBe(
-      "https://streamingcommunityz.phd/",
+      "https://streamingcommunity.example/",
     )
     expect(callCount).toBe(1)
 
     currentTime += DEFAULT_TTL_MS - 1
     const second = await resolveApiURL()
-    expect(second.toString()).toBe("https://streamingcommunityz.phd/")
+    expect(second.toString()).toBe("https://streamingcommunity.example/")
     expect(second).not.toBe(first)
     expect(callCount).toBe(1)
 
     currentTime += 1
     const third = await resolveApiURL()
-    expect(third.toString()).toBe("https://streamingcommunityz.phd/")
+    expect(third.toString()).toBe("https://streamingcommunity.example/")
     expect(callCount).toBe(2)
   })
 
@@ -257,14 +257,14 @@ describe("resolveApiURL", () => {
         }
         if (url === TELEGRAPH_HTML_URL) {
           return createHtmlResponse(
-            `<article><p><a href="https://streamingcommunityz.alt/">link</a></p></article>`,
+            `<article><p><a href="https://streamingcommunity-alt.test/">link</a></p></article>`,
           )
         }
         throw new Error(`Unexpected URL: ${url}`)
       })
 
       const resolved = await resolveApiURL()
-      expect(resolved.toString()).toBe("https://streamingcommunityz.alt/")
+      expect(resolved.toString()).toBe("https://streamingcommunity-alt.test/")
       expect(requestedUrls).toEqual([TELEGRAPH_API_URL, TELEGRAPH_HTML_URL])
     }
   })
@@ -280,7 +280,7 @@ describe("resolveApiURL", () => {
       callCount++
       await gate
       return createJsonResponse(
-        makeTelegraphApiPayload("https://streamingcommunityz.phd/"),
+        makeTelegraphApiPayload("https://streamingcommunity.example/"),
       )
     })
 
@@ -293,9 +293,9 @@ describe("resolveApiURL", () => {
 
     expect(callCount).toBe(1)
     expect([u1.toString(), u2.toString(), u3.toString()]).toEqual([
-      "https://streamingcommunityz.phd/",
-      "https://streamingcommunityz.phd/",
-      "https://streamingcommunityz.phd/",
+      "https://streamingcommunity.example/",
+      "https://streamingcommunity.example/",
+      "https://streamingcommunity.example/",
     ])
     expect(u1).not.toBe(u2)
     expect(u2).not.toBe(u3)
@@ -306,8 +306,8 @@ describe("resolveApiURL", () => {
     Date.now = () => currentTime
     let callCount = 0
     const domains = [
-      "https://streamingcommunityz.one/",
-      "https://streamingcommunityz.two/",
+      "https://streamingcommunity-one.test/",
+      "https://streamingcommunity-two.test/",
     ]
 
     stubFetch(async () => {
@@ -317,19 +317,19 @@ describe("resolveApiURL", () => {
     })
 
     expect((await resolveApiURL()).toString()).toBe(
-      "https://streamingcommunityz.one/",
+      "https://streamingcommunity-one.test/",
     )
     expect(callCount).toBe(1)
 
     currentTime += FORCE_REFRESH_COOLDOWN_MS - 1
     expect((await resolveApiURL({ forceRefresh: true })).toString()).toBe(
-      "https://streamingcommunityz.one/",
+      "https://streamingcommunity-one.test/",
     )
     expect(callCount).toBe(1)
 
     currentTime += 1
     expect((await resolveApiURL({ forceRefresh: true })).toString()).toBe(
-      "https://streamingcommunityz.two/",
+      "https://streamingcommunity-two.test/",
     )
     expect(callCount).toBe(2)
   })
@@ -344,18 +344,18 @@ describe("resolveApiURL", () => {
         throw new Error("offline")
       }
       return createJsonResponse(
-        makeTelegraphApiPayload("https://streamingcommunityz.phd/"),
+        makeTelegraphApiPayload("https://streamingcommunity.example/"),
       )
     })
 
     expect((await resolveApiURL()).toString()).toBe(
-      "https://streamingcommunityz.phd/",
+      "https://streamingcommunity.example/",
     )
 
     shouldFail = true
     currentTime += DEFAULT_TTL_MS + 1
     expect((await resolveApiURL()).toString()).toBe(
-      "https://streamingcommunityz.phd/",
+      "https://streamingcommunity.example/",
     )
 
     resetApiUrlCache()
@@ -423,50 +423,154 @@ describe("resolveApiURL", () => {
 })
 
 describe("rewriteCdnUrl", () => {
-  const apiUrl = new URL("https://streamingcommunityz.phd/")
+  const apiUrl = new URL("https://streamingcommunity.example/")
 
   it("rewrites streamingcommunity CDN hostname", () => {
     expect(
       rewriteCdnUrl(
-        "https://cdn.streamingcommunityz.place/images/abc.webp?w=300",
+        "https://cdn.streamingcommunity-old.example/images/abc.webp?w=300",
         apiUrl,
       ),
-    ).toBe("https://cdn.streamingcommunityz.phd/images/abc.webp?w=300")
+    ).toBe("https://cdn.streamingcommunity.example/images/abc.webp?w=300")
   })
 
   it("strips leading www. from API hostname when building CDN origin", () => {
     expect(
       rewriteCdnUrl(
-        "https://cdn.streamingcommunityz.place/images/abc.webp",
-        new URL("https://www.streamingcommunityz.phd/"),
+        "https://cdn.streamingcommunity-old.example/images/abc.webp",
+        new URL("https://www.streamingcommunity.example/"),
       ),
-    ).toBe("https://cdn.streamingcommunityz.phd/images/abc.webp")
+    ).toBe("https://cdn.streamingcommunity.example/images/abc.webp")
   })
 
   it("returns URL unchanged when already on current CDN origin", () => {
-    const current = "https://cdn.streamingcommunityz.phd/images/a.webp"
+    const current = "https://cdn.streamingcommunity.example/images/a.webp"
     expect(rewriteCdnUrl(current, apiUrl)).toBe(current)
   })
 
   it("preserves CDN origin when pathname starts with //", () => {
     expect(
       rewriteCdnUrl(
-        "https://cdn.streamingcommunityz.place//evil.com/x",
+        "https://cdn.streamingcommunity-old.example//evil.com/x",
         apiUrl,
       ),
-    ).toBe("https://cdn.streamingcommunityz.phd//evil.com/x")
+    ).toBe("https://cdn.streamingcommunity.example//evil.com/x")
   })
 
   it("leaves non-matching CDN hosts, non-streamingcommunity URLs, and undefined unchanged", () => {
     expect(
       rewriteCdnUrl(
-        "https://cdn.streamingcommunity.evil.com/images/a.webp",
+        "https://cdn.streamingcommunity.evil.example/images/a.webp",
         apiUrl,
       ),
-    ).toBe("https://cdn.streamingcommunity.evil.com/images/a.webp")
+    ).toBe("https://cdn.streamingcommunity.evil.example/images/a.webp")
     expect(
       rewriteCdnUrl("https://image.tmdb.org/t/p/w780/poster.jpg", apiUrl),
     ).toBe("https://image.tmdb.org/t/p/w780/poster.jpg")
     expect(rewriteCdnUrl(undefined, apiUrl)).toBeUndefined()
+  })
+
+  it("handles minimal JSC URL shims without hash, search, hostname, or origin", () => {
+    const NativeURL = globalThis.URL
+
+    class MinimalURL {
+      private inner: InstanceType<typeof NativeURL>
+
+      constructor(input: string, base?: string | MinimalURL) {
+        this.inner =
+          base !== undefined
+            ? new NativeURL(input, base.toString())
+            : new NativeURL(input)
+      }
+
+      get protocol(): string {
+        return this.inner.protocol
+      }
+
+      get host(): string {
+        return this.inner.host
+      }
+
+      get pathname(): string {
+        return this.inner.pathname
+      }
+
+      toString(): string {
+        return this.inner.toString()
+      }
+    }
+
+    globalThis.URL = MinimalURL as unknown as typeof URL
+    try {
+      const targetApiUrl = new URL("https://streamingcommunity.example/")
+      expect(
+        rewriteCdnUrl(
+          "https://cdn.streamingcommunity-old.example/images/abc.webp",
+          targetApiUrl,
+        ),
+      ).toBe("https://cdn.streamingcommunity.example/images/abc.webp")
+      expect(
+        rewriteCdnUrl(
+          "https://cdn.streamingcommunity-old.example/images/abc.webp?w=300#top",
+          targetApiUrl,
+        ),
+      ).toBe("https://cdn.streamingcommunity.example/images/abc.webp?w=300#top")
+      expect(
+        rewriteCdnUrl(
+          "https://cdn.streamingcommunity-old.example//evil.com/x",
+          targetApiUrl,
+        ),
+      ).toBe("https://cdn.streamingcommunity.example//evil.com/x")
+    } finally {
+      globalThis.URL = NativeURL
+    }
+  })
+
+  it("falls back safely without appending undefined when toString lacks scheme://authority", () => {
+    const NativeURL = globalThis.URL
+
+    class NonStandardURL {
+      private inner: InstanceType<typeof NativeURL>
+
+      constructor(input: string, base?: string | NonStandardURL) {
+        this.inner =
+          base !== undefined
+            ? new NativeURL(input, base.toString())
+            : new NativeURL(input)
+      }
+
+      get protocol(): string {
+        return this.inner.protocol
+      }
+
+      get host(): string {
+        return this.inner.host
+      }
+
+      get hostname(): string {
+        return this.inner.hostname
+      }
+
+      get pathname(): string {
+        return this.inner.pathname
+      }
+
+      toString(): string {
+        return this.inner.pathname
+      }
+    }
+
+    globalThis.URL = NonStandardURL as unknown as typeof URL
+    try {
+      const targetApiUrl = new URL("https://streamingcommunity.example/")
+      expect(
+        rewriteCdnUrl(
+          "https://cdn.streamingcommunity-old.example/images/abc.webp",
+          targetApiUrl,
+        ),
+      ).toBe("https://cdn.streamingcommunity.example/images/abc.webp")
+    } finally {
+      globalThis.URL = NativeURL
+    }
   })
 })

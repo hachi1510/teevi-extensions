@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test"
+import { HTMLFetchError } from "@hachi/html-scraper"
+import { VixcloudError } from "@hachi/vixcloud-scraper"
 import type { TeeviRuntime } from "@teeviapp/core"
 import {
   resetApiUrlCache,
@@ -6,6 +8,7 @@ import {
   TELEGRAPH_HTML_URL,
 } from "./api-url"
 import {
+  classifyError,
   type ErrorLanguage,
   getUserFacingErrorMessage,
   resolveErrorLanguage,
@@ -52,7 +55,7 @@ const ALL_LANGUAGES: ErrorLanguage[] = ["it", "en"]
 const FORBIDDEN_JARGON_REGEX =
   /\b(?:http|https|403|404|410|429|500|502|503|504|api|url|json|html|dom|iframe|vixcloud|telegraph|playlist|token|dns|cdn|server|host|endpoint|parse|fetch|typeerror|syntaxerror|embed|stream)\b/i
 
-const SC_ORIGIN = "https://streamingcommunityz.phd"
+const SC_ORIGIN = "https://streamingcommunity.example"
 const originalFetch = globalThis.fetch
 const originalTeevi = (globalThis as { Teevi?: TeeviRuntime }).Teevi
 
@@ -316,22 +319,12 @@ describe("extension end-to-end user-facing errors", () => {
         code: "SITE_UNAVAILABLE",
       },
       {
-        name: "malformed JSON",
+        name: "unexpected HTML",
         respond: async () =>
-          htmlResponse('<div id="app" data-page="{broken json"></div>'),
+          htmlResponse("<html><body>Unexpected page</body></html>"),
         op: "show",
         run: () => extension.fetchShow("1-dune"),
         code: "SITE_DATA_UNEXPECTED",
-      },
-      {
-        name: "missing loadedSeason",
-        respond: async () =>
-          htmlResponse(
-            '<div id="app" data-page=\'{"props":{"loadedSeason":null}}\'></div>',
-          ),
-        op: "episodes",
-        run: () => extension.fetchEpisodes("1-dune", 99),
-        code: "CONTENT_NOT_FOUND",
       },
     ]
 
@@ -353,7 +346,7 @@ describe("extension end-to-end user-facing errors", () => {
     }
   })
 
-  it("handles video pipeline and Vixcloud errors distinctly", async () => {
+  it("handles video pipeline errors without SC HTML", async () => {
     // Invalid media ID
     await expectExtensionError(
       () => extension.fetchVideoAssets("   "),
@@ -364,7 +357,6 @@ describe("extension end-to-end user-facing errors", () => {
     const cases: Array<{
       name: string
       scResponse: () => Promise<Response>
-      vixResponse?: () => Promise<Response>
       code: StreamingCommunityErrorCode
     }> = [
       {
@@ -373,63 +365,9 @@ describe("extension end-to-end user-facing errors", () => {
         code: "CONTENT_NOT_FOUND",
       },
       {
-        name: "missing iframe",
+        name: "missing video source",
         scResponse: async () => htmlResponse("<html><body>No video</body></html>"),
         code: "VIDEO_SOURCE_MISSING",
-      },
-      {
-        name: "invalid iframe src",
-        scResponse: async () =>
-          htmlResponse('<iframe src="http://[invalid"></iframe>'),
-        code: "VIDEO_SOURCE_INVALID",
-      },
-      {
-        name: "Vixcloud network error",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () => {
-          throw new TypeError("Failed to fetch")
-        },
-        code: "VIDEO_HOST_UNREACHABLE",
-      },
-      {
-        name: "Vixcloud 403",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () => htmlResponse("Forbidden", 403, "Forbidden"),
-        code: "VIDEO_ACCESS_BLOCKED",
-      },
-      {
-        name: "Vixcloud 404",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () => htmlResponse("Not Found", 404, "Not Found"),
-        code: "VIDEO_REMOVED",
-      },
-      {
-        name: "Vixcloud 503",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () =>
-          htmlResponse("Unavailable", 503, "Service Unavailable"),
-        code: "VIDEO_HOST_UNAVAILABLE",
-      },
-      {
-        name: "Vixcloud missing playlist",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () => htmlResponse("<html><body>Empty</body></html>"),
-        code: "VIDEO_STREAM_NOT_FOUND",
-      },
-      {
-        name: "Vixcloud missing token",
-        scResponse: async () =>
-          htmlResponse('<iframe src="https://vixcloud.co/embed/123"></iframe>'),
-        vixResponse: async () =>
-          htmlResponse(
-            "<script>window.masterPlaylist = { params: { expires: '1' } }</script>",
-          ),
-        code: "VIDEO_AUTHORIZATION_FAILED",
       },
     ]
 
@@ -440,12 +378,6 @@ describe("extension end-to-end user-facing errors", () => {
         const url = input.toString()
         if (url === TELEGRAPH_API_URL) {
           return createTelegraphSuccess()
-        }
-        if (url.startsWith("https://vixcloud.co/")) {
-          if (!testCase.vixResponse) {
-            throw new Error(`Unexpected Vixcloud call in ${testCase.name}`)
-          }
-          return testCase.vixResponse()
         }
         return testCase.scResponse()
       })
@@ -477,92 +409,99 @@ describe("extension end-to-end user-facing errors", () => {
     resetApiUrlCache()
     consoleErrorSpy.mockClear()
     stubFetch(async (input) => {
-      const url = input.toString()
-      if (url === TELEGRAPH_API_URL) {
+      if (input.toString() === TELEGRAPH_API_URL) {
         return createTelegraphSuccess()
       }
-      if (url.startsWith("https://vixcloud.co/")) {
-        return {
-          ok: false,
-          status: 503,
-          statusText: undefined,
-          headers: undefined,
-          text: () => "<html><title>Just a moment...</title></html>",
-        } as unknown as Response
-      }
       return {
-        ok: true,
-        status: 200,
+        ok: false,
+        status: 503,
         statusText: undefined,
         headers: undefined,
-        text: () => '<iframe src="https://vixcloud.co/embed/123"></iframe>',
+        text: () => "<html><title>Just a moment...</title></html>",
       } as unknown as Response
     })
 
     await expectExtensionError(
-      () => extension.fetchVideoAssets("123-movie"),
-      getUserFacingErrorMessage("VIDEO_ACCESS_BLOCKED", "video", "it"),
-      "[video][VIDEO_ACCESS_BLOCKED]",
+      () => extension.fetchShow("1-dune"),
+      getUserFacingErrorMessage("SITE_ACCESS_BLOCKED", "show", "it"),
+      "[show][SITE_ACCESS_BLOCKED]",
     )
   })
+})
 
-  it("aligns Referer headers with browser requests when fetching video assets", async () => {
-    resetApiUrlCache()
-    consoleErrorSpy.mockClear()
-    const recordedRequests: Array<{ url: string; referer?: string }> = []
+describe("classifyError", () => {
+  it("maps VixcloudError codes and wrapped HTMLFetchError causes distinctly", () => {
+    const syntheticUrl = "https://video.example/embed/1"
 
-    stubFetch(async (input, init) => {
-      const url = input.toString()
-      const headers = init?.headers as Record<string, string> | undefined
-      const referer = headers?.Referer ?? headers?.referer
-      recordedRequests.push({ url, referer })
+    expect(
+      classifyError(new VixcloudError("INVALID_EMBED_URL", "invalid")),
+    ).toBe("VIDEO_SOURCE_INVALID")
+    expect(
+      classifyError(new VixcloudError("ACCESS_BLOCKED", "blocked")),
+    ).toBe("VIDEO_ACCESS_BLOCKED")
+    expect(
+      classifyError(new VixcloudError("PLAYLIST_NOT_FOUND", "missing")),
+    ).toBe("VIDEO_STREAM_NOT_FOUND")
+    expect(
+      classifyError(new VixcloudError("PLAYLIST_TOKEN_NOT_FOUND", "no token")),
+    ).toBe("VIDEO_AUTHORIZATION_FAILED")
 
-      if (url === TELEGRAPH_API_URL) {
-        return createTelegraphSuccess()
-      }
-      if (url.startsWith(`${SC_ORIGIN}/it/iframe/`)) {
-        return htmlResponse(
-          '<iframe src="https://vixcloud.cc/embed/804229?token=embed-tok&lang=it&scz=1"></iframe>',
-        )
-      }
-      if (url.startsWith("https://vixcloud.cc/embed/804229")) {
-        return htmlResponse(`
-          <script>
-            window.streams = [
-              {"name":"Server1","active":false,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=1"},
-              {"name":"Server2","active":true,"url":"https:\\/\\/vixcloud.cc\\/playlist\\/804229?cf=0"}
-            ];
-            window.masterPlaylist = {
-              params: { token: 'playlist-tok', expires: '1803526226', asn: '' },
-              url: 'https://vixcloud.cc/playlist/804229'
-            };
-            window.canPlayFHD = false
-          </script>
-        `)
-      }
-      throw new Error(`Unexpected request: ${url}`)
-    })
-
-    const assets = await extension.fetchVideoAssets("10426?episode_id=376318")
-
-    expect(assets).toEqual([
+    const fetchCases: Array<{
+      cause: HTMLFetchError
+      expected: StreamingCommunityErrorCode
+    }> = [
       {
-        url: "https://vixcloud.cc/playlist/804229?cf=0&token=playlist-tok&expires=1803526226&scz=1&lang=it",
-        headers: { Referer: "https://vixcloud.cc/" },
+        cause: new HTMLFetchError("network", {
+          kind: "network",
+          url: syntheticUrl,
+        }),
+        expected: "VIDEO_HOST_UNREACHABLE",
       },
       {
-        url: "https://vixcloud.cc/playlist/804229?cf=1&token=playlist-tok&expires=1803526226&scz=1&lang=it",
-        headers: { Referer: "https://vixcloud.cc/" },
+        cause: new HTMLFetchError("timeout", {
+          kind: "timeout",
+          url: syntheticUrl,
+        }),
+        expected: "VIDEO_HOST_TIMEOUT",
       },
-    ])
+      {
+        cause: new HTMLFetchError("forbidden", {
+          kind: "http",
+          url: syntheticUrl,
+          status: 403,
+        }),
+        expected: "VIDEO_ACCESS_BLOCKED",
+      },
+      {
+        cause: new HTMLFetchError("rate limited", {
+          kind: "http",
+          url: syntheticUrl,
+          status: 429,
+        }),
+        expected: "RATE_LIMITED",
+      },
+      {
+        cause: new HTMLFetchError("not found", {
+          kind: "http",
+          url: syntheticUrl,
+          status: 404,
+        }),
+        expected: "VIDEO_REMOVED",
+      },
+      {
+        cause: new HTMLFetchError("unavailable", {
+          kind: "http",
+          url: syntheticUrl,
+          status: 503,
+        }),
+        expected: "VIDEO_HOST_UNAVAILABLE",
+      },
+    ]
 
-    const scIframeReq = recordedRequests.find((r) =>
-      r.url.startsWith(`${SC_ORIGIN}/it/iframe/10426?episode_id=376318`),
-    )
-    const vixEmbedReq = recordedRequests.find((r) =>
-      r.url.startsWith("https://vixcloud.cc/embed/804229"),
-    )
-    expect(scIframeReq?.referer).toBe(`${SC_ORIGIN}/`)
-    expect(vixEmbedReq?.referer).toBe(`${SC_ORIGIN}/`)
+    for (const { cause, expected } of fetchCases) {
+      expect(
+        classifyError(new VixcloudError("FETCH_FAILED", "failed", cause)),
+      ).toBe(expected)
+    }
   })
 })

@@ -44,6 +44,32 @@ function cloneUrl(url: URL): URL {
   return new URL(url.toString())
 }
 
+function getHostname(url: URL): string {
+  if (typeof url.hostname === "string" && url.hostname.length > 0) {
+    return url.hostname
+  }
+  if (typeof url.host === "string" && url.host.length > 0) {
+    return url.host.replace(/:\d+$/, "")
+  }
+  return ""
+}
+
+function getOrigin(url: URL): string {
+  if (
+    typeof url.origin === "string" &&
+    url.origin.length > 0 &&
+    url.origin !== "null"
+  ) {
+    return url.origin.replace(/\/+$/, "")
+  }
+  const protocol = typeof url.protocol === "string" ? url.protocol : ""
+  const host =
+    typeof url.host === "string" && url.host.length > 0
+      ? url.host
+      : getHostname(url)
+  return protocol && host ? `${protocol}//${host}` : ""
+}
+
 export function normalizeCandidateUrl(raw: string): URL | undefined {
   const trimmed = raw.trim().replace(/[),.;]+$/, "")
   if (!trimmed) {
@@ -61,11 +87,17 @@ export function normalizeCandidateUrl(raw: string): URL | undefined {
     return undefined
   }
 
-  if (!STREAMING_COMMUNITY_HOST_REGEX.test(parsed.hostname)) {
+  const hostname = getHostname(parsed)
+  if (!hostname || !STREAMING_COMMUNITY_HOST_REGEX.test(hostname)) {
     return undefined
   }
 
-  return new URL("/", parsed.origin)
+  const origin = getOrigin(parsed)
+  if (!origin) {
+    return undefined
+  }
+
+  return new URL("/", origin)
 }
 
 export function selectBestApiUrl(candidates: string[]): URL | undefined {
@@ -144,7 +176,7 @@ export function extractApiUrlFromHtml(html: string): URL | undefined {
 }
 
 export function getCdnOrigin(apiUrl: URL): string {
-  return `https://cdn.${apiUrl.hostname.replace(/^www\./i, "")}`
+  return `https://cdn.${getHostname(apiUrl).replace(/^www\./i, "")}`
 }
 
 export function rewriteCdnUrl(
@@ -162,16 +194,29 @@ export function rewriteCdnUrl(
     return rawUrl
   }
 
-  if (!STREAMING_COMMUNITY_CDN_HOST_REGEX.test(parsed.hostname)) {
+  const hostname = getHostname(parsed)
+  if (!hostname || !STREAMING_COMMUNITY_CDN_HOST_REGEX.test(hostname)) {
     return rawUrl
   }
 
   const cdnOrigin = getCdnOrigin(apiUrl)
-  if (parsed.origin === cdnOrigin) {
+  if (getOrigin(parsed) === cdnOrigin) {
     return rawUrl
   }
 
-  return `${cdnOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`
+  const serialized =
+    typeof parsed.toString === "function" ? parsed.toString() : ""
+  const authorityMatch = serialized.match(
+    /^[a-z][a-z0-9+.-]*:\/\/[^/?#]+([\s\S]*)$/i,
+  )
+  if (authorityMatch) {
+    return `${cdnOrigin}${authorityMatch[1]}`
+  }
+
+  const pathname = typeof parsed.pathname === "string" ? parsed.pathname : ""
+  const search = typeof parsed.search === "string" ? parsed.search : ""
+  const hash = typeof parsed.hash === "string" ? parsed.hash : ""
+  return `${cdnOrigin}${pathname}${search}${hash}`
 }
 
 type TelegraphAttemptResult =
