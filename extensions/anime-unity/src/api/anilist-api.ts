@@ -1,6 +1,5 @@
 const API_URL = new URL(
-    (typeof import.meta !== "undefined" && import.meta.env?.VITE_ANILIST_API_URL) ||
-    "https://graphql.anilist.co/"
+    import.meta.env.VITE_ANILIST_API_URL || "https://graphql.anilist.co/"
 )
 
 export type AnilistShow = {

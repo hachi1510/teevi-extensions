@@ -1,6 +1,5 @@
 const API_URL = new URL(
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_JIKAN_API_URL) ||
-    "https://api.jikan.moe/v4/"
+  import.meta.env.VITE_JIKAN_API_URL || "https://api.jikan.moe/v4/"
 )
 
 export type JikanShow = {

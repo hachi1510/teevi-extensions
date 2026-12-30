@@ -1,6 +1,5 @@
 const API_URL = new URL(
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_KITSU_API_URL) ||
-    "https://kitsu.io/api/edge/"
+  import.meta.env.VITE_KITSU_API_URL || "https://kitsu.io/api/edge/"
 )
 
 const KITSU_API_HEADERS: HeadersInit = {

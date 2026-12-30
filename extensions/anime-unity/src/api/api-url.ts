@@ -11,10 +11,7 @@ function cloneUrl(url: URL): URL {
 }
 
 function getConfiguredApiUrl(): URL {
-  const configured =
-    typeof import.meta !== "undefined"
-      ? import.meta.env?.VITE_UPDATABLE_API_URL
-      : undefined
+  const configured = import.meta.env.VITE_UPDATABLE_API_URL
   const raw =
     typeof configured === "string" && configured.trim().length > 0
       ? configured.trim()
