@@ -1,59 +1,384 @@
 [
   {
-    "title": "Il castello errante di Howl",
-    "kind": "movie",
-    "id": "5657-il-castello-errante-di-howl",
-    "language": "ja",
-    "languages": [
-      "ja",
-      "it"
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/fXKg3wkHfWoZEiJUZYxcrdPNWKi.jpg",
-    "backdropURL": "https://image.tmdb.org/t/p/w1280/tjMiLkVfOmbx3kUtKSmkLimiw8x.jpg",
-    "logoURL": "https://image.tmdb.org/t/p/w500/cOcqGC1mgPoRYvaUxPMACEKOKjz.png",
-    "overview": "Cosa farà Sophie e cosa capiterà tra lei e Howl?",
-    "releaseDate": "2005-06-10",
-    "genres": [
-      "Fantasy"
-    ],
-    "duration": 0
-  },
-  {
-    "title": "Nana",
+    "id": "12-one-piece",
     "kind": "series",
-    "id": "4821-nana",
-    "language": "ja",
-    "languages": [
-      "ja",
-      "it"
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/eWqk7Hih3t2t1ZhiDbHFMZVJCrF.jpg",
-    "backdropURL": "https://image.tmdb.org/t/p/w1280/q3EV3IdRCdREZXIKLHAhoZufteg.jpg",
-    "logoURL": "https://image.tmdb.org/t/p/w500/u7OPSU24Ib5G8iYCswMYPrMUwp2.png",
-    "overview": "Due ventenni accomunate dal nome e dalla decisione di trasferirsi a Tokyo",
-    "releaseDate": "2006-04-05",
+    "title": "One Piece",
+    "overview": "Monkey D. Rufy è un giovane pirata sognatore che da piccolo ha inavvertitamente mangiato il frutto del diavolo Gom Gom che lo rende \"elastico\", permettendogli di allungarsi e deformarsi a piacimento, a scapito, però, della capacità di nuotare. L'obiettivo che lo ha spinto in mare è quello ambizioso di diventare il Re dei pirati. Dovrà, dunque, ritrovare il leggendario \"One Piece\", il magnifico tesoro lasciato dal mitico pirata Gol D. Roger probabilmente sull'isola di Raftel, alla fine della Rotta Maggiore, mai ritrovato e sogno di ogni pirata.Nella sua avventura, Rufy riunirà intorno a lui una ciurma e si troverà in mezzo a situazioni bizzarre e stravaganti, tanto almeno quanto lo sono i personaggi, amici o nemici, presenti nell'universo che lo circonda, che raggiungono spesso livelli assurdi e grotteschi e che donano all'opera un'atmosfera surreale e divertente.",
     "genres": [
-      "Drama"
-    ],
-    "duration": 0
-  },
-  {
-    "title": "Jujutsu Kaisen",
-    "kind": "series",
-    "id": "2791-jujutsu-kaisen",
-    "language": "ja",
-    "languages": [
-      "ja",
-      "it"
-    ],
-    "posterURL": "https://image.tmdb.org/t/p/w780/g1p1Vx6FgUEY6fDRnOCncQ9V21o.jpg",
-    "backdropURL": "https://image.tmdb.org/t/p/w1280/prJcvQ5uRuqo2Um1loBbqoKoyBS.jpg",
-    "logoURL": "https://image.tmdb.org/t/p/w500/n0xjdQWNVVUCXyIEJjpUDqWDcw.png",
-    "overview": "A boy fights... for 'the right death'",
-    "releaseDate": "2020-10-03",
-    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Drama",
+      "Fantasy",
       "Shounen"
     ],
-    "duration": 0
+    "duration": 1440,
+    "releaseDate": "1999-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-100"
+      },
+      {
+        "number": 1,
+        "name": "101-200"
+      },
+      {
+        "number": 2,
+        "name": "201-300"
+      },
+      {
+        "number": 3,
+        "name": "301-400"
+      },
+      {
+        "number": 4,
+        "name": "401-500"
+      },
+      {
+        "number": 5,
+        "name": "501-600"
+      },
+      {
+        "number": 6,
+        "name": "601-700"
+      },
+      {
+        "number": 7,
+        "name": "701-800"
+      },
+      {
+        "number": 8,
+        "name": "801-900"
+      },
+      {
+        "number": 9,
+        "name": "901-1000"
+      },
+      {
+        "number": 10,
+        "name": "1001-1100"
+      },
+      {
+        "number": 11,
+        "name": "1101-1180"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx21-ELSYx3yMPcKM.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx21-ELSYx3yMPcKM.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/21-wf37VakJmZqs.jpg",
+    "logoURL": "https://img.animeunity.cv/anime/9F7daAmibx8ZHTE17CdM5FAwiHE.png",
+    "rating": 9.18,
+    "status": "airing",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "2791-jujutsu-kaisen",
+    "kind": "series",
+    "title": "Jujutsu Kaisen",
+    "overview": "Yuuji è un genio nella corsa, ma non ha nessun interesse a correre in cerchio su una pista. È felicissimo di far parte del club di ricerche sull'occulto, ma anche se ne fa parte solo per gioco le cose si fanno serie quando uno spirito vero si palesa a scuola. La vita si farà davvero strana alla Sugiwasa Town High School!",
+    "genres": [
+      "Action",
+      "Drama",
+      "Fantasy",
+      "School",
+      "Shounen",
+      "Supernatural"
+    ],
+    "duration": 1440,
+    "releaseDate": "2020-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-24"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx113415-LHBAeoZDIsnF.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx113415-LHBAeoZDIsnF.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/113415-jQBSkxWAAk83.jpg",
+    "rating": 8.64,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "4290-solo-leveling",
+    "kind": "series",
+    "title": "Solo Leveling",
+    "overview": "Il “Gate”, un misterioso portale che collega il mondo umano a quello di terribili mostri, mette a rischio la vita degli esseri umani. Delle persone con particolari poteri, gli “hunter”, combattono per contrastarli. Sung Jinwoo è molto debole, senza particolari abilità, ed è schedato come hunter di “livello E”. Nonostante questo, cerca di fare del suo meglio per portare avanti il suo compito e pagare le spese mediche della madre… Ma un giorno, a seguito di un inspiegabile evento, Jinwoo comincia a sviluppare i suoi poteri… Che possa diventare un imbattibile hunter di \"livello S\"?",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "duration": 1380,
+    "releaseDate": "2024-01-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-12"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx151807-it355ZgzquUd.png",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx151807-it355ZgzquUd.png",
+    "backdropURL": "https://img.animeunity.cv/anime/151807-37yfQA3ym8PA.jpg",
+    "rating": 8.86,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "2549-demon-slayer",
+    "kind": "series",
+    "title": "Demon Slayer",
+    "overview": "Il giovane Tanjirou carica ogni giorno sulle spalle una cesta piena di carbone e con questa scende verso i villaggi intorno casa. Dedica le giornate al commercio, lo fa con il cuore sereno, sapendo che in questo modo aiuta la propria famiglia. Una sera Tanjirou dorme fuori di casa. Gli anziani del villaggio hanno provato a trattenerlo: guai ad avventurarsi per i boschi di notte, il rischio è quello di divenire preda dei feroci demoni. Quando il mattino seguente il giovane fa ritorno a casa, trova una scena raccapricciante. Capirà attraverso la sofferenza che non tutte le leggende sono fantasia e che la gentilezza può tramutarsi in forza - per combattere i demoni e proteggere la sorellina Nezuko.",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Demons",
+      "Drama",
+      "Fantasy",
+      "Historical",
+      "Shounen",
+      "Supernatural"
+    ],
+    "duration": 1440,
+    "releaseDate": "2019-04-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-26"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx101922-WBsBl0ClmgYL.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx101922-WBsBl0ClmgYL.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/101922-YfZhKBUDDS6L.jpg",
+    "rating": 8.6,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "3871-chainsaw-man",
+    "kind": "series",
+    "title": "Chainsaw Man",
+    "overview": "Denji è povero e molto indebitato, tanto che arriva al punto di vendere alcune parti del suo corpo: senza famiglia, senza futuro e devil hunter per necessità. L’unico amico di Denji è il cane-motosega Pochita, un demone che, davanti a un’altra crudele beffa del fato, cambierà per sempre la vita del suo padrone…",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Demons",
+      "Drama",
+      "Fantasy",
+      "Gore",
+      "Horror",
+      "Shounen",
+      "Supernatural"
+    ],
+    "duration": 1500,
+    "releaseDate": "2022-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-12"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx127230-DdP4vAdssLoz.png",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx127230-DdP4vAdssLoz.png",
+    "backdropURL": "https://img.animeunity.cv/anime/127230-o8IRwCGVr9KW.jpg",
+    "rating": 8.57,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "112-black-clover",
+    "kind": "series",
+    "title": "Black Clover",
+    "overview": "In un mondo dove la magia è al centro della vita quotidiana è nato Asta, un ragazzo completamente privo di ogni abilità magica. Suo amico è Yuno, al contrario dotato di grande forza magica; i due sono fin da piccoli rivali e hanno deciso di competere per il titolo di Imperatore Stregone, la più alta carica magica del loro regno.",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Fantasy",
+      "Shounen"
+    ],
+    "duration": 1440,
+    "releaseDate": "2017-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-100"
+      },
+      {
+        "number": 1,
+        "name": "101-170"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx97940-fyh8o7gNbha0.png",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx97940-fyh8o7gNbha0.png",
+    "backdropURL": "https://img.animeunity.cv/anime/97940-1URQdQ4U1a0b.jpg",
+    "logoURL": "https://img.animeunity.cv/anime/j9ZZ7WV5pwLLXbbebyGdMUxbqrc.png",
+    "rating": 8.83,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "4197-jujutsu-kaisen-2",
+    "kind": "series",
+    "title": "Jujutsu Kaisen 2",
+    "overview": "Seconda stagione di Jujutsu Kaisen",
+    "genres": [
+      "Action",
+      "Drama",
+      "Fantasy",
+      "School",
+      "Shounen",
+      "Supernatural"
+    ],
+    "duration": 1380,
+    "releaseDate": "2023-07-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-23"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx145064-hSNRJM03pvv1.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx145064-hSNRJM03pvv1.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/145064-S7qAgxf6kMrW.jpg",
+    "rating": 8.84,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "2616-attack-on-titan",
+    "kind": "series",
+    "title": "Attack on Titan",
+    "overview": "Attack on Titan (Shingeki no Kyojin) - In un medioevo alternativo i Giganti, altissime e mostruose creature che si cibano di carne umana, minacciano con la loro presenza l'umanità. Nonostante la costruzione di una città protetta da ben tre mura di cinta, nell'anno 845 i Giganti, guidati da un Gigante Colossale, torneranno all'attacco. In questa battaglia il protagonista Eren perderà sua madre, divorata viva davanti ai suoi occhi. Straziato dal dolore, insieme al suo amico d'infanzia Armin e alla sua sorella adottiva Mikasa, entrerà a far parte dell'esercito e cercherà, con tutte le sue forze, di vendicarsi.",
+    "genres": [
+      "Action",
+      "Drama",
+      "Fantasy",
+      "Gore",
+      "Military",
+      "Mystery",
+      "Shounen",
+      "Survival"
+    ],
+    "duration": 1440,
+    "releaseDate": "2013-04-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-25"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx16498-buvcRTBx4NSm.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx16498-buvcRTBx4NSm.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/16498-8jpFCOcDmneX.jpg",
+    "rating": 8.89,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "1469-naruto",
+    "kind": "series",
+    "title": "Naruto",
+    "overview": "Orfano dalla nascita, Naruto Uzumaki è un ninja del Villaggio della Foglia, a cui piace fare dispetti in giro per attirare l'attenzione. Sebbene abbia solo dodici anni, già sogna di diventare un Hokage, ossia il ninja a capo del villaggio. Da sempre bambino emarginato, Naruto scopre quasi per caso la ragione per la quale tutti lo tengono a distanza: dentro di lui è sigillato lo spirito della Volpe a Nove Code, un gigantesco demone sovrannaturale che anni addietro aveva raso al suolo la Foglia. Dopo essere entrato all'Accademia ninja, Naruto viene inserito nel gruppo 7, composto da Sasuke Uchiha e Sakura Haruno, e guidato dal maestro Kakashi Hatake. Fra molteplici avventure in paesi dalle diverse culture e combattimenti avvincenti contro avversari pericolosi, inizia per Naruto un viaggio alla scoperta di se stesso, delle sue origini, del valore dell'amicizia e dell'onore di essere ninja.",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Drama",
+      "Fantasy",
+      "Martial Arts",
+      "Shounen",
+      "Supernatural"
+    ],
+    "duration": 1380,
+    "releaseDate": "2002-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-100"
+      },
+      {
+        "number": 1,
+        "name": "101-200"
+      },
+      {
+        "number": 2,
+        "name": "201-220"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx20-dE6UHbFFg1A5.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx20-dE6UHbFFg1A5.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/20-HHxhPj5JD13a.jpg",
+    "rating": 8.82,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
+  },
+  {
+    "id": "4755-death-note",
+    "kind": "series",
+    "title": "Death Note",
+    "overview": "Light Yagami è uno studente modello, annoiato dal suo stile di vita e stanco di essere circondato da una società  di crimini e corruzione. La sua vita prende una svolta decisiva quando un giorno trova per terra un misterioso quaderno nero con scritto in copertina \"Death Note\". Le istruzioni riportate sul Death Note asseriscono che qualsiasi persona il cui nome venga scritto sul quaderno morirà . Inizialmente scettico sull'autenticità  del Death Note, credendolo uno scherzo, Light si ricrede quando assiste alla morte di due criminali di cui aveva scritto il nome sul quaderno. Dopo aver incontrato il vero proprietario del Death Note, uno shinigami (let. Dio della morte) di nome Ryuk, Light cercherà  di diventare il \"Dio del nuovo mondo\", mondo di cui lui stesso decide leggi e punizioni.",
+    "genres": [
+      "Mystery",
+      "Psychological",
+      "Shounen",
+      "Supernatural",
+      "Thriller"
+    ],
+    "duration": 1380,
+    "releaseDate": "2006-10-01",
+    "seasons": [
+      {
+        "number": 0,
+        "name": "1-37"
+      }
+    ],
+    "posterURL": "https://img.animeunity.cv/anime/bx1535-kUgkcrfOrkUM.jpg",
+    "cleanPosterURL": "https://img.animeunity.cv/anime/bx1535-kUgkcrfOrkUM.jpg",
+    "backdropURL": "https://img.animeunity.cv/anime/1535.jpg",
+    "rating": 8.89,
+    "status": "ended",
+    "language": "ja",
+    "languages": [
+      "ja",
+      "it"
+    ]
   }
 ]

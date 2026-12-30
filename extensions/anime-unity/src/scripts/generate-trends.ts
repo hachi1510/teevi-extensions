@@ -1,80 +1,119 @@
-import type {TeeviShow} from "@teeviapp/core"
-import {mkdir} from "node:fs/promises"
-import {dirname} from "node:path"
+import { mkdir } from "node:fs/promises"
+import { dirname } from "node:path"
+import type { TeeviShow } from "@teeviapp/core"
+import { fetchAUShowsFromArchive } from "../api/au-api.ts"
+import extension from "../index.ts"
+import { mapAnimeToShowEntry } from "../mappers.ts"
 
-const trendingShows: TeeviShow[] = [
-    {
-        title: "Il castello errante di Howl",
-        kind: "movie",
-        id: "5657-il-castello-errante-di-howl",
-        language: "ja",
-        languages: ["ja", "it"],
-        posterURL:
-            "https://image.tmdb.org/t/p/original/fXKg3wkHfWoZEiJUZYxcrdPNWKi.jpg",
-        backdropURL:
-            "https://image.tmdb.org/t/p/original/tjMiLkVfOmbx3kUtKSmkLimiw8x.jpg",
-        logoURL:
-            "https://image.tmdb.org/t/p/original/cOcqGC1mgPoRYvaUxPMACEKOKjz.png",
-        overview: "Cosa farà Sophie e cosa capiterà tra lei e Howl?",
-        releaseDate: "2005-06-10",
-        genres: ["Fantasy"],
-        duration: 0,
-    },
-    {
-        title: "Nana",
-        kind: "series",
-        id: "4821-nana",
-        language: "ja",
-        languages: ["ja", "it"],
-        posterURL:
-            "https://image.tmdb.org/t/p/original/eWqk7Hih3t2t1ZhiDbHFMZVJCrF.jpg",
-        backdropURL:
-            "https://image.tmdb.org/t/p/original/q3EV3IdRCdREZXIKLHAhoZufteg.jpg",
-        logoURL:
-            "https://image.tmdb.org/t/p/original/u7OPSU24Ib5G8iYCswMYPrMUwp2.png",
-        overview:
-            "Due ventenni accomunate dal nome e dalla decisione di trasferirsi a Tokyo",
-        releaseDate: "2006-04-05",
-        genres: ["Drama"],
-        duration: 0,
-    },
-    {
-        title: "Jujutsu Kaisen",
-        kind: "series",
-        id: "2791-jujutsu-kaisen",
-        language: "ja",
-        languages: ["ja", "it"],
-        posterURL:
-            "https://image.tmdb.org/t/p/original/g1p1Vx6FgUEY6fDRnOCncQ9V21o.jpg",
-        backdropURL:
-            "https://image.tmdb.org/t/p/original/prJcvQ5uRuqo2Um1loBbqoKoyBS.jpg",
-        logoURL:
-            "https://image.tmdb.org/t/p/original/n0xjdQWNVVUCXyIEJjpUDqWDcw.png",
-        overview: "A boy fights... for 'the right death'",
-        releaseDate: "2020-10-03",
-        genres: ["Shounen"],
-        duration: 0,
-    },
-]
+export const TARGET_TRENDING_COUNT = 10
+export const MIN_TRENDING_COUNT = 3
 
-async function generateTrends(): Promise<void> {
-    async function write(data: unknown, path: string): Promise<void> {
-        await mkdir(dirname(path), {recursive: true})
-        await Bun.write(path, JSON.stringify(data, null, 2))
-    }
-
-    const trending: TeeviShow[] = trendingShows.map((show) => ({
-        ...show,
-        logoURL: show.logoURL?.replace("original", "w500"),
-        posterURL: show.posterURL?.replace("original", "w780"),
-        backdropURL: show.backdropURL?.replace("original", "w1280"),
-    }))
-
-    await write(trending, "assets/au_feed_cache_trending_shows.json")
-    console.log(`Wrote ${trending.length} trending shows`)
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-generateTrends().catch((error) => {
+function randomDelayMs(minMs: number, maxMs: number): number {
+  return Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs
+}
+
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  options: {
+    retries?: number
+    baseDelayMs?: number
+    label?: string
+  } = {},
+): Promise<T> {
+  const retries = options.retries ?? 2
+  const baseDelayMs = options.baseDelayMs ?? 2_000
+  const label = options.label ?? "operation"
+
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn()
+    } catch (error) {
+      lastError = error
+      if (attempt < retries) {
+        const delayMs = baseDelayMs * 2 ** attempt
+        console.warn(
+          `[retry] ${label} failed (attempt ${attempt + 1}/${retries + 1}): ${error}. Retrying in ${delayMs}ms...`,
+        )
+        await sleep(delayMs)
+      }
+    }
+  }
+
+  throw lastError
+}
+
+export async function collectTrendingShows(): Promise<TeeviShow[]> {
+  const shows = await withRetry(
+    () =>
+      fetchAUShowsFromArchive({
+        source: "archive",
+        sortBy: "members",
+        page: 1,
+      }),
+    { label: "trending archive" },
+  )
+
+  const trending: TeeviShow[] = []
+
+  for (
+    let i = 0;
+    i < shows.length && trending.length < TARGET_TRENDING_COUNT;
+    i++
+  ) {
+    const entry = mapAnimeToShowEntry(shows[i])
+    try {
+      const show = await withRetry(() => extension.fetchShow(entry.id), {
+        label: `trending show "${entry.id}"`,
+      })
+
+      const {
+        relatedShows: _relatedShows,
+        franchiseShows: _franchiseShows,
+        ...teeviShow
+      } = show
+
+      if (teeviShow.posterURL && teeviShow.backdropURL) {
+        trending.push(teeviShow)
+      }
+    } catch (error) {
+      console.warn(
+        `[trending] Skipping show "${entry.id}" due to error: ${error}`,
+      )
+    }
+
+    if (i < shows.length - 1 && trending.length < TARGET_TRENDING_COUNT) {
+      await sleep(randomDelayMs(500, 1_000))
+    }
+  }
+
+  if (trending.length < MIN_TRENDING_COUNT) {
+    throw new Error(
+      `Insufficient trending shows collected: ${trending.length} (minimum required: ${MIN_TRENDING_COUNT})`,
+    )
+  }
+
+  return trending
+}
+
+async function writeJson(data: unknown, path: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  await Bun.write(path, JSON.stringify(data, null, 2))
+}
+
+async function main(): Promise<void> {
+  const trending = await collectTrendingShows()
+  await writeJson(trending, "assets/au_feed_cache_trending_shows.json")
+  console.log(`[trending] Wrote ${trending.length} trending shows`)
+}
+
+if (import.meta.main) {
+  main().catch((error) => {
     console.error("Failed to generate trends:", error)
     process.exit(1)
-})
+  })
+}
