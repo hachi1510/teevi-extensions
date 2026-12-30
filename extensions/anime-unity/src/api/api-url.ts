@@ -4,13 +4,7 @@ const ANIME_UNITY_HOST_REGEX = /^(?:www\.)?animeunity[a-z0-9-]*\.[a-z]{2,}$/i
 const ANIME_UNITY_IMG_HOST_REGEX =
   /^img\.animeunity[a-z0-9-]*\.[a-z]{2,}$/i
 
-let resolvedApiUrl: URL | null = null
-
-function cloneUrl(url: URL): URL {
-  return new URL(url.toString())
-}
-
-function getConfiguredApiUrl(): URL {
+export function getApiUrl(): URL {
   const configured = import.meta.env.VITE_UPDATABLE_API_URL
   const raw =
     typeof configured === "string" && configured.trim().length > 0
@@ -29,35 +23,27 @@ function getConfiguredApiUrl(): URL {
   return new URL(DEFAULT_API_URL)
 }
 
-export function getApiUrl(): URL {
-  return resolvedApiUrl ? cloneUrl(resolvedApiUrl) : getConfiguredApiUrl()
-}
-
-export function updateResolvedApiUrl(finalUrl?: string): void {
-  if (!finalUrl || typeof finalUrl !== "string") {
-    return
+export function extractAnimeUnityOrigin(rawUrl?: string): URL | undefined {
+  if (!rawUrl || typeof rawUrl !== "string") {
+    return undefined
   }
 
   let parsed: URL
   try {
-    parsed = new URL(finalUrl)
+    parsed = new URL(rawUrl)
   } catch {
-    return
+    return undefined
   }
 
   if (parsed.protocol !== "https:") {
-    return
+    return undefined
   }
 
   if (!ANIME_UNITY_HOST_REGEX.test(parsed.hostname)) {
-    return
+    return undefined
   }
 
-  resolvedApiUrl = new URL("/", parsed.origin)
-}
-
-export function resetApiUrlCache(): void {
-  resolvedApiUrl = null
+  return new URL("/", parsed.origin)
 }
 
 export function getOriginReferer(url: URL): string {
@@ -96,5 +82,7 @@ export function rewriteImageUrl(
     return rawUrl
   }
 
-  return `${cdnOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`
+  const search = parsed.search || ""
+  const hash = parsed.hash || ""
+  return `${cdnOrigin}${parsed.pathname}${search}${hash}`
 }

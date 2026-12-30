@@ -22,8 +22,7 @@ import {
     orderEpisodeVideos,
     parseAUShowId,
 } from "./api/au-api"
-import {fetchJikanShow, fetchJikanShowEpisodes} from "./api/jikan-api"
-import {fetchKitsuShow} from "./api/kitsu-api"
+import {fetchKitsuShow, fetchKitsuShowEpisodes} from "./api/kitsu-api"
 import {withUserFacingError} from "./errors"
 import {
     createReleaseDate,
@@ -42,56 +41,77 @@ import {
 } from "./mappers"
 
 /**
- * Helper function to fetch combined episode info (titles, filler flag and thumbnails)
+ * Fetches episode metadata using Kitsu as primary provider and AniList as fallback
+ * only when any episode is still missing a title or thumbnail.
  */
 async function fetchEpisodeMetadata(options: {
     malId?: number | null
     anilistId?: number | null
-    season: number
+    start: number
+    episodeNumbers: number[]
 }): Promise<{
     titles: Record<number, string>
     thumbnails: Record<number, string>
-    fillers: Record<number, boolean>
+    overviews: Record<number, string>
 }> {
-    const {malId, anilistId, season} = options
+    const {malId, anilistId, start, episodeNumbers} = options
 
     const titles: Record<number, string> = {}
     const thumbnails: Record<number, string> = {}
-    const fillers: Record<number, boolean> = {}
+    const overviews: Record<number, string> = {}
 
-    const [jikanResult, anilistResult] = await Promise.allSettled([
-        malId
-            ? fetchJikanShowEpisodes(malId, season ? season + 1 : 1)
-            : Promise.resolve([]),
-        anilistId ? fetchAnilistShowEpisodes(anilistId) : Promise.resolve([]),
-    ])
-
-    if (jikanResult.status === "fulfilled") {
-        for (const ep of jikanResult.value) {
-            titles[ep.mal_id] = ep.title || `Episode ${ep.mal_id}`
-            if (ep.filler !== undefined) {
-                fillers[ep.mal_id] = ep.filler
+    if (malId || anilistId) {
+        try {
+            const kitsuEpisodes = await fetchKitsuShowEpisodes({
+                mal: malId,
+                anilist: anilistId,
+                start,
+                count: episodeNumbers.length,
+            })
+            for (const ep of kitsuEpisodes) {
+                if (ep.title) {
+                    titles[ep.number] = ep.title
+                }
+                if (ep.thumbnail) {
+                    thumbnails[ep.number] = ep.thumbnail
+                }
+                if (ep.overview) {
+                    overviews[ep.number] = ep.overview
+                }
             }
+        } catch (error) {
+            console.warn(
+                `Failed to fetch episode metadata from Kitsu: ${error}`
+            )
         }
-    } else if (malId) {
-        console.warn(
-            `Failed to fetch episode data from Jikan: ${jikanResult.reason}`
-        )
     }
 
-    if (anilistResult.status === "fulfilled") {
-        for (const ep of anilistResult.value) {
-            if (ep.number && ep.thumbnail) {
-                thumbnails[ep.number] = ep.thumbnail
+    const needsFallback = episodeNumbers.some(
+        (num) => !titles[num] || !thumbnails[num]
+    )
+
+    if ((anilistId || malId) && needsFallback) {
+        try {
+            const aniEpisodes = await fetchAnilistShowEpisodes({
+                anilist: anilistId,
+                mal: malId,
+            })
+            for (const ep of aniEpisodes) {
+                if (ep.title && !titles[ep.number]) {
+                    titles[ep.number] = ep.title
+                }
+                if (ep.thumbnail && !thumbnails[ep.number]) {
+                    thumbnails[ep.number] = ep.thumbnail
+                }
             }
+        } catch (error) {
+            console.warn(
+                `Failed to fetch episode metadata from AniList: ${error}`
+            )
         }
-    } else if (anilistId) {
-        console.warn(
-            `Failed to fetch episode thumbnails from AniList: ${anilistResult.reason}`
-        )
     }
 
-    return {titles, thumbnails, fillers}
+    return {titles, thumbnails, overviews}
 }
 
 async function fetchShowsByQuery(query: string): Promise<TeeviShowEntry[]> {
@@ -116,53 +136,80 @@ async function fetchShow(id: string): Promise<TeeviShow> {
         const isSeries = kind === "series"
 
         let posterURL = rewriteImageUrl(anime.images?.poster ?? undefined)
-        let cleanPosterURL: string | undefined
-        let backdropURL = rewriteImageUrl(
-            anime.images?.banner ?? anime.images?.cover ?? undefined
-        )
+        let backdropURL = rewriteImageUrl(anime.images?.banner ?? undefined)
         const logoURL = rewriteImageUrl(anime.images?.logo ?? undefined)
         const overview = anime.plot || ""
         let rating = parseShowRating(anime.score)
 
-        const [jikanResult, anilistResult, kitsuResult] =
-            await Promise.allSettled([
-                anime.mal_id ? fetchJikanShow(anime.mal_id) : Promise.resolve(null),
-                anime.anilist_id
-                    ? fetchAnilistShow(anime.anilist_id)
-                    : Promise.resolve(null),
-                anime.mal_id
-                    ? fetchKitsuShow({mal: anime.mal_id})
-                    : Promise.resolve(null),
-            ])
+        // Primary external provider: Kitsu (only if poster, backdrop, or rating is missing)
+        if (
+            (anime.mal_id || anime.anilist_id) &&
+            (!posterURL || !backdropURL || !rating)
+        ) {
+            try {
+                const kitsuShow = await fetchKitsuShow({
+                    mal: anime.mal_id,
+                    anilist: anime.anilist_id,
+                })
+                if (kitsuShow) {
+                    posterURL =
+                        posterURL ||
+                        kitsuShow.posterImage?.original ||
+                        kitsuShow.posterImage?.large
+                    backdropURL =
+                        backdropURL ||
+                        kitsuShow.coverImage?.original ||
+                        kitsuShow.coverImage?.large
 
-        if (jikanResult.status === "fulfilled" && jikanResult.value) {
-            const malShow = jikanResult.value
-            posterURL = posterURL || malShow.images?.jpg?.large_image_url
-            rating = malShow.score || rating
-        } else if (jikanResult.status === "rejected" && anime.mal_id) {
-            console.warn(
-                `Failed to fetch data from Jikan: ${jikanResult.reason}`
-            )
+                    if (!rating && kitsuShow.averageRating) {
+                        const parsed = Number(kitsuShow.averageRating)
+                        if (Number.isFinite(parsed) && parsed > 0) {
+                            rating = Math.round((parsed / 10) * 100) / 100
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn(`Failed to fetch data from Kitsu: ${error}`)
+            }
         }
 
-        if (anilistResult.status === "fulfilled" && anilistResult.value) {
-            const aniShow = anilistResult.value
-            backdropURL = backdropURL || aniShow.bannerImage
-            cleanPosterURL = aniShow.coverImage?.extraLarge
-        } else if (anilistResult.status === "rejected" && anime.anilist_id) {
-            console.warn(
-                `Failed to fetch data from AniList: ${anilistResult.reason}`
-            )
+        // Fallback external provider: AniList (only if poster, backdrop, or rating is still missing)
+        if (
+            (anime.anilist_id || anime.mal_id) &&
+            (!posterURL || !backdropURL || !rating)
+        ) {
+            try {
+                const aniShow = await fetchAnilistShow({
+                    anilist: anime.anilist_id,
+                    mal: anime.mal_id,
+                })
+                if (aniShow) {
+                    const aniPoster =
+                        aniShow.coverImage?.extraLarge ||
+                        aniShow.coverImage?.large ||
+                        undefined
+                    posterURL = posterURL || aniPoster
+                    backdropURL = backdropURL || aniShow.bannerImage || undefined
+
+                    if (!rating) {
+                        const rawScore =
+                            aniShow.weightedScore ?? aniShow.meanScore
+                        if (
+                            typeof rawScore === "number" &&
+                            Number.isFinite(rawScore) &&
+                            rawScore > 0
+                        ) {
+                            rating = Math.round((rawScore / 10) * 100) / 100
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn(`Failed to fetch data from AniList: ${error}`)
+            }
         }
 
-        if (kitsuResult.status === "fulfilled" && kitsuResult.value) {
-            const kitsuShow = kitsuResult.value
-            backdropURL = backdropURL || kitsuShow.coverImage?.original
-        } else if (kitsuResult.status === "rejected" && anime.mal_id) {
-            console.warn(
-                `Failed to fetch data from Kitsu: ${kitsuResult.reason}`
-            )
-        }
+        const resolvedPosterURL =
+            posterURL && posterURL.trim() ? posterURL : undefined
 
         const duration = !isSeries && page.video?.runtime
             ? page.video.runtime
@@ -179,8 +226,8 @@ async function fetchShow(id: string): Promise<TeeviShow> {
             duration,
             releaseDate: createReleaseDate(anime.year, anime.season),
             seasons,
-            posterURL: posterURL && posterURL.trim() ? posterURL : undefined,
-            cleanPosterURL,
+            posterURL: resolvedPosterURL,
+            cleanPosterURL: resolvedPosterURL,
             backdropURL:
                 backdropURL && backdropURL.trim() ? backdropURL : undefined,
             logoURL: logoURL && logoURL.trim() ? logoURL : undefined,
@@ -230,15 +277,7 @@ async function fetchEpisodes(
             return []
         }
 
-        const {titles, thumbnails, fillers} = await fetchEpisodeMetadata({
-            malId: page.anime.mal_id,
-            anilistId: page.anime.anilist_id,
-            season,
-        })
-
-        const canonicalBaseId = formatAUShowId(page.anime)
-
-        return seasonEpisodes.flatMap((episode) => {
+        const parsedEpisodes = seasonEpisodes.flatMap((episode) => {
             const orderedVideos = orderEpisodeVideos(
                 episode.videos,
                 primaryLanguage
@@ -255,23 +294,41 @@ async function fetchEpisodes(
                 return []
             }
 
+            return [{episode, orderedVideos, number}]
+        })
+
+        if (parsedEpisodes.length === 0) {
+            return []
+        }
+
+        const {titles, thumbnails, overviews} = await fetchEpisodeMetadata({
+            malId: page.anime.mal_id,
+            anilistId: page.anime.anilist_id,
+            start,
+            episodeNumbers: parsedEpisodes.map((item) => item.number),
+        })
+
+        const canonicalBaseId = formatAUShowId(page.anime)
+
+        return parsedEpisodes.map(({episode, orderedVideos, number}) => {
             const primaryVideo = orderedVideos[0]
             const episodeLanguages = mapAULanguagesToIso(
                 orderedVideos.map((v) => v.language),
                 primaryLanguage
             )
 
-            return [{
+            return {
                 id: `${canonicalBaseId}/${primaryVideo.id}`,
                 number,
                 title: titles[number],
                 thumbnailURL: thumbnails[number],
+                overview: overviews[number],
                 duration: primaryVideo.runtime || undefined,
-                isFiller: Boolean(episode.is_filler || fillers[number]),
+                isFiller: Boolean(episode.is_filler),
                 ...(episodeLanguages.length > 0
                     ? {languages: episodeLanguages}
                     : {}),
-            }]
+            }
         })
     })
 }

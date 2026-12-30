@@ -5,7 +5,11 @@ import {
 } from "@hachi/html-scraper"
 import { fetchVixcloudPlaylists } from "@hachi/vixcloud-scraper"
 import { AnimeUnityError, detectHtmlIssueCode } from "../errors"
-import { getApiUrl, getOriginReferer, updateResolvedApiUrl } from "./api-url"
+import {
+  extractAnimeUnityOrigin,
+  getApiUrl,
+  getOriginReferer,
+} from "./api-url"
 
 export type AULanguage = "ita" | "jpn" | "chn" | "kor" | "eng" | string
 export type AUShowType =
@@ -39,6 +43,13 @@ export type AUAnimeImages = {
   logo?: string | null
 }
 
+export type AUAnimeImageVariants = {
+  banner?: Record<string, string> | null
+  cover?: Record<string, string> | null
+  poster?: Record<string, string> | null
+  logo?: Record<string, string> | null
+}
+
 export type AUAnimeVariant = {
   language: AULanguage
   status?: AUShowStatus | null
@@ -61,6 +72,7 @@ export type AUAnime = {
   score?: string | number | null
   views?: number | null
   images?: AUAnimeImages | null
+  image_variants?: AUAnimeImageVariants | null
   variants?: AUAnimeVariant[] | null
   genres?: {
     id: number
@@ -104,6 +116,7 @@ export type AUShowPageData = {
   relatedAnimes?: AUAnime[] | null
   recommendedAnimes?: AUAnime[] | null
   embedUrl?: string | null
+  resolvedApiUrl?: URL
 }
 
 export type AUVideoAsset = {
@@ -285,11 +298,6 @@ export function extractInertiaPageData<T>(
     )
   }
 
-  const ziggyLocation = parsed?.props?.ziggy?.location
-  if (ziggyLocation) {
-    updateResolvedApiUrl(ziggyLocation)
-  }
-
   return parsed
 }
 
@@ -314,10 +322,6 @@ async function fetchAUJson<T>(endpoint: URL, context: string): Promise<T> {
       `Failed to fetch JSON for ${context} from ${url}`,
       error,
     )
-  }
-
-  if (typeof response.url === "string" && response.url) {
-    updateResolvedApiUrl(response.url)
   }
 
   if (!response.ok) {
@@ -397,14 +401,30 @@ export function resolveEmbedUrl(raw: string, apiUrl: URL): URL {
   }
 
   try {
+    let parsed: URL
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
-      return new URL(trimmed)
+      parsed = new URL(trimmed)
+    } else if (trimmed.startsWith("//")) {
+      parsed = new URL(`${apiUrl.protocol}${trimmed}`)
+    } else {
+      parsed = new URL(trimmed, apiUrl)
     }
-    if (trimmed.startsWith("//")) {
-      return new URL(`${apiUrl.protocol}${trimmed}`)
+
+    if (
+      parsed.href === "about:blank" ||
+      (parsed.protocol !== "https:" && parsed.protocol !== "http:")
+    ) {
+      throw new AnimeUnityError(
+        "VIDEO_SOURCE_INVALID",
+        `Invalid video embed URL: ${raw}`,
+      )
     }
-    return new URL(trimmed, apiUrl)
+
+    return parsed
   } catch (error) {
+    if (error instanceof AnimeUnityError) {
+      throw error
+    }
     throw new AnimeUnityError(
       "VIDEO_SOURCE_INVALID",
       `Invalid video embed URL: ${raw}`,
@@ -586,6 +606,54 @@ export function pickPlayableVideo(
   return visible[0]
 }
 
+export function selectBestImageVariant(
+  variants?: Record<string, string> | null,
+): string | undefined {
+  if (!variants || typeof variants !== "object") {
+    return undefined
+  }
+
+  let bestNumericSize = -1
+  let bestNumericUrl: string | undefined
+  let lastValidUrl: string | undefined
+
+  for (const [key, value] of Object.entries(variants)) {
+    if (typeof value !== "string") {
+      continue
+    }
+    const trimmed = value.trim()
+    if (!trimmed) {
+      continue
+    }
+    lastValidUrl = trimmed
+
+    const numericSize = Number(key)
+    if (Number.isFinite(numericSize) && numericSize > bestNumericSize) {
+      bestNumericSize = numericSize
+      bestNumericUrl = trimmed
+    }
+  }
+
+  return bestNumericUrl ?? lastValidUrl
+}
+
+function normalizeAnimeImages(anime: AUAnime): AUAnime {
+  const coverVariant = selectBestImageVariant(anime.image_variants?.cover) ?? null
+  const existingImages = anime.images ?? null
+
+  if (!existingImages && coverVariant === null) {
+    return anime
+  }
+
+  return {
+    ...anime,
+    images: {
+      ...(existingImages ?? {}),
+      cover: coverVariant,
+    },
+  }
+}
+
 export async function fetchAUShowsByQuery(query: string): Promise<AUAnime[]> {
   const trimmed = query.trim()
   if (!trimmed) {
@@ -609,7 +677,7 @@ export async function fetchAUShowsByQuery(query: string): Promise<AUAnime[]> {
     )
   }
 
-  return payload.data
+  return payload.data.map(normalizeAnimeImages)
 }
 
 export async function fetchAUShowsFromArchive(
@@ -645,7 +713,7 @@ export async function fetchAUShowsFromArchive(
     )
   }
 
-  return payload.data
+  return payload.data.map(normalizeAnimeImages)
 }
 
 async function fetchAUShowPageByPath(
@@ -677,14 +745,21 @@ async function fetchAUShowPageByPath(
     )
   }
 
+  const resolvedApiUrl = extractAnimeUnityOrigin(page?.props?.ziggy?.location)
+
   return {
-    anime,
+    anime: normalizeAnimeImages(anime),
     episode: page.props?.episode ?? null,
     video: page.props?.video ?? null,
     loadedEpisodes: page.props?.loadedEpisodes ?? null,
-    relatedAnimes: page.props?.relatedAnimes ?? null,
-    recommendedAnimes: page.props?.recommendedAnimes ?? null,
+    relatedAnimes: Array.isArray(page.props?.relatedAnimes)
+      ? page.props.relatedAnimes.map(normalizeAnimeImages)
+      : null,
+    recommendedAnimes: Array.isArray(page.props?.recommendedAnimes)
+      ? page.props.recommendedAnimes.map(normalizeAnimeImages)
+      : null,
     embedUrl: page.props?.embedUrl ?? null,
+    resolvedApiUrl,
   }
 }
 
@@ -723,8 +798,9 @@ export async function fetchAUShowEpisodes(options: {
 export async function fetchAUVideoEmbedUrl(
   baseId: string,
   videoId?: number,
+  apiUrlOverride?: URL,
 ): Promise<{ apiUrl: URL; embedUrl: URL }> {
-  const apiUrl = getApiUrl()
+  const apiUrl = apiUrlOverride ?? getApiUrl()
   const path =
     videoId !== undefined ? `anime/${baseId}/${videoId}` : `anime/${baseId}`
   const endpoint = new URL(path, apiUrl)
@@ -753,7 +829,8 @@ export async function fetchAUVideoEmbedUrl(
     )
   }
 
-  const resolvedApiUrl = getApiUrl()
+  const resolvedApiUrl =
+    extractAnimeUnityOrigin(page?.props?.ziggy?.location) ?? apiUrl
   return {
     apiUrl: resolvedApiUrl,
     embedUrl: resolveEmbedUrl(rawEmbedUrl, resolvedApiUrl),
@@ -825,7 +902,7 @@ export async function fetchAUVideoAssets(
     page = await fetchAUShowPage(parsedShow.baseId)
   }
 
-  const currentApiUrl = getApiUrl()
+  const currentApiUrl = page.resolvedApiUrl ?? getApiUrl()
   const pageEmbedUrl = page.embedUrl?.trim()
   const primaryLanguage = getPrimaryVariantLanguage(page.anime)
   const preferredLanguage =
@@ -865,7 +942,11 @@ export async function fetchAUVideoAssets(
             embedUrl: resolveEmbedUrl(pageEmbedUrl, currentApiUrl),
           }
         }
-        const resolved = await fetchAUVideoEmbedUrl(canonicalBaseId, video.id)
+        const resolved = await fetchAUVideoEmbedUrl(
+          canonicalBaseId,
+          video.id,
+          currentApiUrl,
+        )
         return {
           language,
           apiUrl: resolved.apiUrl,
