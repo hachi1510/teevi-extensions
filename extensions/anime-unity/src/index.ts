@@ -22,7 +22,11 @@ import {
     orderEpisodeVideos,
     parseAUShowId,
 } from "./api/au-api"
-import {fetchKitsuShow, fetchKitsuShowEpisodes} from "./api/kitsu-api"
+import {
+    fetchKitsuShow,
+    fetchKitsuShowEpisodes,
+    type KitsuSearchCriteria,
+} from "./api/kitsu-api"
 import {withUserFacingError} from "./errors"
 import {
     createReleaseDate,
@@ -47,6 +51,7 @@ import {
 async function fetchEpisodeMetadata(options: {
     malId?: number | null
     anilistId?: number | null
+    kitsuSearch?: KitsuSearchCriteria
     start: number
     episodeNumbers: number[]
 }): Promise<{
@@ -54,17 +59,18 @@ async function fetchEpisodeMetadata(options: {
     thumbnails: Record<number, string>
     overviews: Record<number, string>
 }> {
-    const {malId, anilistId, start, episodeNumbers} = options
+    const {malId, anilistId, kitsuSearch, start, episodeNumbers} = options
 
     const titles: Record<number, string> = {}
     const thumbnails: Record<number, string> = {}
     const overviews: Record<number, string> = {}
 
-    if (malId || anilistId) {
+    if (malId || anilistId || kitsuSearch) {
         try {
             const kitsuEpisodes = await fetchKitsuShowEpisodes({
                 mal: malId,
                 anilist: anilistId,
+                search: kitsuSearch,
                 start,
                 count: episodeNumbers.length,
             })
@@ -142,14 +148,19 @@ async function fetchShow(id: string): Promise<TeeviShow> {
         let rating = parseShowRating(anime.score)
 
         // Primary external provider: Kitsu (only if poster, backdrop, or rating is missing)
-        if (
-            (anime.mal_id || anime.anilist_id) &&
-            (!posterURL || !backdropURL || !rating)
-        ) {
+        if (!posterURL || !backdropURL || !rating) {
             try {
                 const kitsuShow = await fetchKitsuShow({
                     mal: anime.mal_id,
                     anilist: anime.anilist_id,
+                    search: {
+                        title: sanitizeTitle(anime.title),
+                        titleJa: anime.title_ja,
+                        year: anime.year,
+                        season: anime.season,
+                        type: anime.type,
+                        episodesCount,
+                    },
                 })
                 if (kitsuShow) {
                     posterURL =
@@ -304,6 +315,17 @@ async function fetchEpisodes(
         const {titles, thumbnails, overviews} = await fetchEpisodeMetadata({
             malId: page.anime.mal_id,
             anilistId: page.anime.anilist_id,
+            kitsuSearch: {
+                title: sanitizeTitle(page.anime.title),
+                titleJa: page.anime.title_ja,
+                year: page.anime.year,
+                season: page.anime.season,
+                type: page.anime.type,
+                episodesCount: resolveUnifiedEpisodesCount(
+                    page.anime,
+                    loaded?.total
+                ),
+            },
             start,
             episodeNumbers: parsedEpisodes.map((item) => item.number),
         })

@@ -538,24 +538,19 @@ export function orderEpisodeVideos(
   primaryLanguage?: AULanguage,
   preferredLanguage?: AULanguage,
 ): AUEpisodeVideo[] {
-  if (!Array.isArray(videos) || videos.length === 0) {
-    return []
-  }
-
-  const visible = videos.filter((v) => !v.is_hidden)
-  if (visible.length <= 1) {
-    return visible
+  if (!Array.isArray(videos) || videos.length <= 1) {
+    return Array.isArray(videos) ? videos.slice() : []
   }
 
   const orderedLanguages = orderAULanguages(
-    visible.map((v) => v.language),
+    videos.map((v) => v.language),
     preferredLanguage,
     primaryLanguage,
   )
   const langRank = new Map<string, number>()
   orderedLanguages.forEach((lang, idx) => langRank.set(lang, idx))
 
-  return visible
+  return videos
     .map((video, index) => ({ video, index }))
     .sort((a, b) => {
       const rankA =
@@ -585,14 +580,9 @@ export function pickPlayableVideo(
     return undefined
   }
 
-  const visible = videos.filter((v) => !v.is_hidden)
-  if (visible.length === 0) {
-    return undefined
-  }
-
   if (preferredLanguage) {
     const normalized = preferredLanguage.toLowerCase()
-    const exactMatch = visible.find(
+    const exactMatch = videos.find(
       (v) => v.language?.toLowerCase() === normalized,
     )
     if (exactMatch) {
@@ -603,7 +593,7 @@ export function pickPlayableVideo(
     }
   }
 
-  return visible[0]
+  return videos[0]
 }
 
 export function selectBestImageVariant(
