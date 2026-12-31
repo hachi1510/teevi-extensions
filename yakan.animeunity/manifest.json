@@ -1,10 +1,10 @@
 {
   "id": "yakan.animeunity",
   "name": "AnimeUnity",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "description": "Estensione per Teevi che abilita l'integrazione con AnimeUnity",
   "author": "Hachi",
-  "hash": "50a9495b49f0b44928048cfffa6294f39370884f905d5c15ebb51299b0a03484",
+  "hash": "b95a4d790170137b0eb46cf96c6640e02f594d0f5bfff07c815918686c7928f5",
   "capabilities": [
     "metadata",
     "video",
